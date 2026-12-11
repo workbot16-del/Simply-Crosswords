@@ -50,22 +50,22 @@
   pointer-events: none;
 }
 .xw-cell.given .ch { color: #2f6b4f; }
-/* Highlighted word: warm amber wash over every square in the active entry. */
+/* Highlighted word: vibrant yellow wash over every square in the active entry. */
 .xw-cell.open.related {
-  background: #ffe4a6;
-  box-shadow: inset 0 0 0 2px #e8b45c;
+  background: #ffd91a;
+  box-shadow: inset 0 0 0 2px #c79a00;
 }
-.xw-cell.open.related .num { color: #8a5a1f; }
-/* Active square: the brightest tile in the word. */
+.xw-cell.open.related .num { color: #6e5200; }
+/* Active square: the brightest, most saturated tile in the word. */
 .xw-cell.open.active {
-  background: #ffc352;
-  outline: 3px solid var(--piece-highlight, #ffb020);
+  background: #ffb700;
+  outline: 3px solid var(--piece-highlight, #ff9500);
   outline-offset: 1px;
-  box-shadow: 0 0 0 2px #c98a2e, 0 0 16px #ffb84dcc;
+  box-shadow: 0 0 0 2px #b96a00, 0 0 18px #ffaa00e6;
 }
-.xw-cell.open.active .num { color: #7a4a10; }
+.xw-cell.open.active .num { color: #6b3d00; }
 .xw-cell.error { box-shadow: inset 0 0 0 3px #be5146; }
-.xw-cell.open.error.active { box-shadow: 0 0 0 2px #c98a2e, 0 0 16px #ffb84dcc, inset 0 0 0 3px #be5146; }
+.xw-cell.open.error.active { box-shadow: 0 0 0 2px #b96a00, 0 0 18px #ffaa00e6, inset 0 0 0 3px #be5146; }
 .xw-cell.locked { cursor: default; }
 .xw-tiles {
   display: grid;
