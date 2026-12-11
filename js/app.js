@@ -26,18 +26,18 @@
   var undoButton = document.getElementById('undo-move');
 
   var BACKGROUNDS = [
-    { id: 'luna-library-nook', name: 'Library Nook', img: 'luna-library-nook.png' },
-    { id: 'luna-sunrise-desk', name: 'Sunrise Desk', img: 'luna-sunrise-desk.png' },
-    { id: 'luna-ocean-calm', name: 'Ocean Calm', img: 'luna-ocean-calm.png' },
-    { id: 'luna-forest-morning', name: 'Forest Morning', img: 'luna-forest-morning.png' },
-    { id: 'luna-lavender-garden', name: 'Lavender Garden', img: 'luna-lavender-garden.png' },
-    { id: 'luna-charcoal-study', name: 'Charcoal Study', img: 'luna-charcoal-study.png' },
-    { id: 'luna-emerald-cafe', name: 'Emerald Cafe', img: 'luna-emerald-cafe.png' },
-    { id: 'luna-royal-night', name: 'Royal Night', img: 'luna-royal-night.png' },
-    { id: 'luna-desert-parchment', name: 'Desert Parchment', img: 'luna-desert-parchment.png' },
-    { id: 'luna-cherry-garden', name: 'Cherry Garden', img: 'luna-cherry-garden.png' },
-    { id: 'luna-arctic-window', name: 'Arctic Window', img: 'luna-arctic-window.png' },
-    { id: 'luna-ember-fireplace', name: 'Ember Fireplace', img: 'luna-ember-fireplace.png' }
+    { id: 'luna-emerald-lake', name: 'Emerald Lake', img: 'luna-emerald-lake.png' },
+    { id: 'luna-city-skyline', name: 'City Skyline', img: 'luna-city-skyline.png' },
+    { id: 'luna-coffee-shop', name: 'Coffee Shop', img: 'luna-coffee-shop.png' },
+    { id: 'luna-warm-hearth', name: 'Warm Hearth', img: 'luna-warm-hearth.png' },
+    { id: 'luna-study', name: 'Study', img: 'luna-study.png' },
+    { id: 'luna-cliffside-cavern', name: 'Cliffside Cavern', img: 'luna-cliffside-cavern.png' },
+    { id: 'luna-flower-field', name: 'Flower Field', img: 'luna-flower-field.png' },
+    { id: 'luna-wooded-grove', name: 'Wooded Grove', img: 'luna-wooded-grove.png' },
+    { id: 'luna-snowfield-pines', name: 'Snowfield Pines', img: 'luna-snowfield-pines.png' },
+    { id: 'luna-tropical-beach', name: 'Tropical Beach', img: 'luna-tropical-beach.png' },
+    { id: 'luna-waterfall-grove', name: 'Waterfall Grove', img: 'luna-waterfall-grove.png' },
+    { id: 'luna-modern-kitchen', name: 'Modern Kitchen', img: 'luna-modern-kitchen.png' }
   ];
 
   var LETTERBOXES = [

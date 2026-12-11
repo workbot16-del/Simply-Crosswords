@@ -7,7 +7,7 @@
   var STATS_KEY = 'simply-crosswords-stats-v1';
 
   var DEFAULT_SETTINGS = {
-    backgroundId: 'luna-library-nook',
+    backgroundId: 'luna-emerald-lake',
     letterboxId: 'luna-ivory-classic',
     fontId: 'arial-bold',
     difficulty: 'beginner'

@@ -21,18 +21,18 @@
   var E = (typeof window !== 'undefined' && window.CrosswordEngine) ? window.CrosswordEngine : null;
 
   var BACKGROUNDS = [
-    { id: 'luna-library-nook', name: '01 · Library Nook' },
-    { id: 'luna-sunrise-desk', name: '02 · Sunrise Desk' },
-    { id: 'luna-ocean-calm', name: '03 · Ocean Calm' },
-    { id: 'luna-forest-morning', name: '04 · Forest Morning' },
-    { id: 'luna-lavender-garden', name: '05 · Lavender Garden' },
-    { id: 'luna-charcoal-study', name: '06 · Charcoal Study' },
-    { id: 'luna-emerald-cafe', name: '07 · Emerald Cafe' },
-    { id: 'luna-royal-night', name: '08 · Royal Night' },
-    { id: 'luna-desert-parchment', name: '09 · Desert Parchment' },
-    { id: 'luna-cherry-garden', name: '10 · Cherry Garden' },
-    { id: 'luna-arctic-window', name: '11 · Arctic Window' },
-    { id: 'luna-ember-fireplace', name: '12 · Ember Fireplace' }
+    { id: 'luna-emerald-lake', name: '01 · Emerald Lake' },
+    { id: 'luna-city-skyline', name: '02 · City Skyline' },
+    { id: 'luna-coffee-shop', name: '03 · Coffee Shop' },
+    { id: 'luna-warm-hearth', name: '04 · Warm Hearth' },
+    { id: 'luna-study', name: '05 · Study' },
+    { id: 'luna-cliffside-cavern', name: '06 · Cliffside Cavern' },
+    { id: 'luna-flower-field', name: '07 · Flower Field' },
+    { id: 'luna-wooded-grove', name: '08 · Wooded Grove' },
+    { id: 'luna-snowfield-pines', name: '09 · Snowfield Pines' },
+    { id: 'luna-tropical-beach', name: '10 · Tropical Beach' },
+    { id: 'luna-waterfall-grove', name: '11 · Waterfall Grove' },
+    { id: 'luna-modern-kitchen', name: '12 · Modern Kitchen' }
   ];
   var FONTS = [
     { id: 'arial-bold', name: '01 \u00B7 Arial Bold' },
