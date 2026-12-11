@@ -1,4 +1,4 @@
-/* Simply Crosswords - rendering, tiles, input, backgrounds, fonts (Simply pattern). */
+/* Simply Crosswords - rendering, tiles, input, backgrounds, letterboxes, fonts (Simply pattern). */
 (function () {
   'use strict';
 
@@ -21,22 +21,38 @@
   var difficultySelect = document.getElementById('difficulty');
   var difficultyHint = document.getElementById('difficulty-hint');
   var backgroundSelect = document.getElementById('background-style');
+  var letterboxSelect = document.getElementById('letterbox-style');
   var fontSelect = document.getElementById('font-style');
   var undoButton = document.getElementById('undo-move');
 
   var BACKGROUNDS = [
-    { id: 'midnight-library', name: 'Midnight Library', img: 'midnight-library.png' },
-    { id: 'sunrise-dunes', name: 'Sunrise Dunes', img: 'sunrise-dunes.png' },
-    { id: 'ocean-tide', name: 'Ocean Tide', img: 'ocean-tide.png' },
-    { id: 'forest-canopy', name: 'Forest Canopy', img: 'forest-canopy.png' },
-    { id: 'lavender-mist', name: 'Lavender Mist', img: 'lavender-mist.png' },
-    { id: 'charcoal-slate', name: 'Charcoal Slate', img: 'charcoal-slate.png' },
-    { id: 'emerald-felt', name: 'Emerald Felt', img: 'emerald-felt.png' },
-    { id: 'royal-indigo', name: 'Royal Indigo', img: 'royal-indigo.png' },
-    { id: 'desert-parchment', name: 'Desert Parchment', img: 'desert-parchment.png' },
-    { id: 'cherry-blossom', name: 'Cherry Blossom', img: 'cherry-blossom.png' },
-    { id: 'arctic-frost', name: 'Arctic Frost', img: 'arctic-frost.png' },
-    { id: 'ember-night', name: 'Ember Night', img: 'ember-night.png' }
+    { id: 'luna-library-nook', name: 'Library Nook', img: 'luna-library-nook.png' },
+    { id: 'luna-sunrise-desk', name: 'Sunrise Desk', img: 'luna-sunrise-desk.png' },
+    { id: 'luna-ocean-calm', name: 'Ocean Calm', img: 'luna-ocean-calm.png' },
+    { id: 'luna-forest-morning', name: 'Forest Morning', img: 'luna-forest-morning.png' },
+    { id: 'luna-lavender-garden', name: 'Lavender Garden', img: 'luna-lavender-garden.png' },
+    { id: 'luna-charcoal-study', name: 'Charcoal Study', img: 'luna-charcoal-study.png' },
+    { id: 'luna-emerald-cafe', name: 'Emerald Cafe', img: 'luna-emerald-cafe.png' },
+    { id: 'luna-royal-night', name: 'Royal Night', img: 'luna-royal-night.png' },
+    { id: 'luna-desert-parchment', name: 'Desert Parchment', img: 'luna-desert-parchment.png' },
+    { id: 'luna-cherry-garden', name: 'Cherry Garden', img: 'luna-cherry-garden.png' },
+    { id: 'luna-arctic-window', name: 'Arctic Window', img: 'luna-arctic-window.png' },
+    { id: 'luna-ember-fireplace', name: 'Ember Fireplace', img: 'luna-ember-fireplace.png' }
+  ];
+
+  var LETTERBOXES = [
+    { id: 'luna-ivory-classic', name: 'Ivory Classic', img: 'luna-ivory-classic.png' },
+    { id: 'luna-parchment-cream', name: 'Parchment Cream', img: 'luna-parchment-cream.png' },
+    { id: 'luna-linen-white', name: 'Linen White', img: 'luna-linen-white.png' },
+    { id: 'luna-oak-honey', name: 'Oak Honey', img: 'luna-oak-honey.png' },
+    { id: 'luna-marble-vein', name: 'Marble Vein', img: 'luna-marble-vein.png' },
+    { id: 'luna-sea-mist', name: 'Sea Mist', img: 'luna-sea-mist.png' },
+    { id: 'luna-blossom-pink', name: 'Blossom Pink', img: 'luna-blossom-pink.png' },
+    { id: 'luna-sky-pale', name: 'Sky Pale', img: 'luna-sky-pale.png' },
+    { id: 'luna-mint-leaf', name: 'Mint Leaf', img: 'luna-mint-leaf.png' },
+    { id: 'luna-lavender-frost', name: 'Lavender Frost', img: 'luna-lavender-frost.png' },
+    { id: 'luna-butter-cream', name: 'Butter Cream', img: 'luna-butter-cream.png' },
+    { id: 'luna-sand-light', name: 'Sand Light', img: 'luna-sand-light.png' }
   ];
 
   var FONTS = [
@@ -67,6 +83,11 @@
     return BACKGROUNDS[0];
   }
 
+  function letterboxById(id) {
+    for (var i = 0; i < LETTERBOXES.length; i += 1) if (LETTERBOXES[i].id === id) return LETTERBOXES[i];
+    return LETTERBOXES[0];
+  }
+
   function fontById(id) {
     for (var i = 0; i < FONTS.length; i += 1) if (FONTS[i].id === id) return FONTS[i];
     return FONTS[0];
@@ -81,16 +102,38 @@
     return W.beginner || [];
   }
 
+  function backgroundExists(id) {
+    for (var i = 0; i < BACKGROUNDS.length; i += 1) if (BACKGROUNDS[i].id === id) return true;
+    return false;
+  }
+
+  function letterboxExists(id) {
+    for (var i = 0; i < LETTERBOXES.length; i += 1) if (LETTERBOXES[i].id === id) return true;
+    return false;
+  }
+
+  function fontExists(id) {
+    for (var i = 0; i < FONTS.length; i += 1) if (FONTS[i].id === id) return true;
+    return false;
+  }
+
   var settings = Store.loadSettings();
-  if (!backgroundById(settings.backgroundId)) settings.backgroundId = 'midnight-library';
-  if (!fontById(settings.fontId)) settings.fontId = 'arial-bold';
+  if (!backgroundExists(settings.backgroundId)) settings.backgroundId = BACKGROUNDS[0].id;
+  if (!letterboxExists(settings.letterboxId)) settings.letterboxId = LETTERBOXES[0].id;
+  if (!fontExists(settings.fontId)) settings.fontId = 'arial-bold';
   if (!E.DIFFICULTY[settings.difficulty]) settings.difficulty = 'beginner';
 
   BACKGROUNDS.forEach(function (b, i) {
     var o = document.createElement('option');
     o.value = b.id;
-    o.textContent = String(i + 1).padStart(2, '0') + ' \u00B7 ' + b.name;
+    o.textContent = String(i + 1).padStart(2, '0') + ' · ' + b.name;
     backgroundSelect.appendChild(o);
+  });
+  LETTERBOXES.forEach(function (b, i) {
+    var o = document.createElement('option');
+    o.value = b.id;
+    o.textContent = String(i + 1).padStart(2, '0') + ' · ' + b.name;
+    letterboxSelect.appendChild(o);
   });
   FONTS.forEach(function (f, i) {
     var o = document.createElement('option');
@@ -99,6 +142,7 @@
     fontSelect.appendChild(o);
   });
   backgroundSelect.value = settings.backgroundId;
+  letterboxSelect.value = settings.letterboxId;
   fontSelect.value = settings.fontId;
   difficultySelect.value = settings.difficulty;
 
@@ -304,6 +348,7 @@
     tilesEl.replaceChildren();
     tilesEl.classList.remove('font-arial-bold', 'font-times', 'font-courier', 'font-verdana', 'font-trebuchet', 'font-georgia', 'font-impact', 'font-comic', 'font-palace', 'font-lucida', 'font-garamond', 'font-tahoma');
     tilesEl.classList.add(fontById(settings.fontId).cls);
+    tilesEl.style.setProperty('--box-img', 'url("assets/letterboxes/' + letterboxById(settings.letterboxId).img + '")');
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (letter) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -366,7 +411,9 @@
 
   function applyLook() {
     var bg = backgroundById(settings.backgroundId);
+    var box = letterboxById(settings.letterboxId);
     frameEl.style.setProperty('--bg-img', 'url("assets/backgrounds/' + bg.img + '")');
+    frameEl.style.setProperty('--box-img', 'url("assets/letterboxes/' + box.img + '")');
     var preview = document.getElementById('xw-style-preview');
     if (preview) {
       preview.innerHTML = '';
@@ -375,6 +422,15 @@
       dot.style.backgroundImage = 'url("assets/backgrounds/' + bg.img + '")';
       dot.title = bg.name;
       preview.appendChild(dot);
+      var ldot = document.createElement('span');
+      ldot.className = 'preview-face-dot deck-preview ' + fontById(settings.fontId).cls;
+      ldot.style.backgroundImage = 'url("assets/letterboxes/' + box.img + '")';
+      ldot.textContent = 'Ag';
+      ldot.title = box.name;
+      ldot.style.display = 'grid';
+      ldot.style.placeItems = 'center';
+      ldot.style.fontSize = '22px';
+      preview.appendChild(ldot);
       var fdot = document.createElement('span');
       fdot.className = 'preview-face-dot deck-preview ' + fontById(settings.fontId).cls;
       fdot.textContent = 'Ag';
@@ -663,6 +719,12 @@
 
   backgroundSelect.addEventListener('change', function () {
     settings.backgroundId = backgroundSelect.value;
+    persist();
+    render();
+  });
+
+  letterboxSelect.addEventListener('change', function () {
+    settings.letterboxId = letterboxSelect.value;
     persist();
     render();
   });

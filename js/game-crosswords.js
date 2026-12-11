@@ -21,18 +21,18 @@
   var E = (typeof window !== 'undefined' && window.CrosswordEngine) ? window.CrosswordEngine : null;
 
   var BACKGROUNDS = [
-    { id: 'midnight-library', name: '01 \u00B7 Midnight Library' },
-    { id: 'sunrise-dunes', name: '02 \u00B7 Sunrise Dunes' },
-    { id: 'ocean-tide', name: '03 \u00B7 Ocean Tide' },
-    { id: 'forest-canopy', name: '04 \u00B7 Forest Canopy' },
-    { id: 'lavender-mist', name: '05 \u00B7 Lavender Mist' },
-    { id: 'charcoal-slate', name: '06 \u00B7 Charcoal Slate' },
-    { id: 'emerald-felt', name: '07 \u00B7 Emerald Felt' },
-    { id: 'royal-indigo', name: '08 \u00B7 Royal Indigo' },
-    { id: 'desert-parchment', name: '09 \u00B7 Desert Parchment' },
-    { id: 'cherry-blossom', name: '10 \u00B7 Cherry Blossom' },
-    { id: 'arctic-frost', name: '11 \u00B7 Arctic Frost' },
-    { id: 'ember-night', name: '12 \u00B7 Ember Night' }
+    { id: 'luna-library-nook', name: '01 · Library Nook' },
+    { id: 'luna-sunrise-desk', name: '02 · Sunrise Desk' },
+    { id: 'luna-ocean-calm', name: '03 · Ocean Calm' },
+    { id: 'luna-forest-morning', name: '04 · Forest Morning' },
+    { id: 'luna-lavender-garden', name: '05 · Lavender Garden' },
+    { id: 'luna-charcoal-study', name: '06 · Charcoal Study' },
+    { id: 'luna-emerald-cafe', name: '07 · Emerald Cafe' },
+    { id: 'luna-royal-night', name: '08 · Royal Night' },
+    { id: 'luna-desert-parchment', name: '09 · Desert Parchment' },
+    { id: 'luna-cherry-garden', name: '10 · Cherry Garden' },
+    { id: 'luna-arctic-window', name: '11 · Arctic Window' },
+    { id: 'luna-ember-fireplace', name: '12 · Ember Fireplace' }
   ];
   var FONTS = [
     { id: 'arial-bold', name: '01 \u00B7 Arial Bold' },
@@ -48,7 +48,20 @@
     { id: 'garamond', name: '11 \u00B7 Garamond' },
     { id: 'tahoma', name: '12 \u00B7 Tahoma Bold' }
   ];
-  var PALETTES = [{ id: 'classic', name: 'Classic' }];
+  var PALETTES = [
+    { id: 'luna-ivory-classic', name: '01 · Ivory Classic' },
+    { id: 'luna-parchment-cream', name: '02 · Parchment Cream' },
+    { id: 'luna-linen-white', name: '03 · Linen White' },
+    { id: 'luna-oak-honey', name: '04 · Oak Honey' },
+    { id: 'luna-marble-vein', name: '05 · Marble Vein' },
+    { id: 'luna-sea-mist', name: '06 · Sea Mist' },
+    { id: 'luna-blossom-pink', name: '07 · Blossom Pink' },
+    { id: 'luna-sky-pale', name: '08 · Sky Pale' },
+    { id: 'luna-mint-leaf', name: '09 · Mint Leaf' },
+    { id: 'luna-lavender-frost', name: '10 · Lavender Frost' },
+    { id: 'luna-butter-cream', name: '11 · Butter Cream' },
+    { id: 'luna-sand-light', name: '12 · Sand Light' }
+  ];
 
   var boardElement = null;
   var messageElement = null;

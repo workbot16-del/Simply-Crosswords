@@ -7,7 +7,8 @@
   var STATS_KEY = 'simply-crosswords-stats-v1';
 
   var DEFAULT_SETTINGS = {
-    backgroundId: 'midnight-library',
+    backgroundId: 'luna-library-nook',
+    letterboxId: 'luna-ivory-classic',
     fontId: 'arial-bold',
     difficulty: 'beginner'
   };
@@ -40,6 +41,7 @@
     if (!storageAvailable()) return settings;
     var parsed = safeParse(window.localStorage.getItem(SETTINGS_KEY), {});
     if (parsed.backgroundId && typeof parsed.backgroundId === 'string') settings.backgroundId = parsed.backgroundId;
+    if (parsed.letterboxId && typeof parsed.letterboxId === 'string') settings.letterboxId = parsed.letterboxId;
     if (parsed.fontId && typeof parsed.fontId === 'string') settings.fontId = parsed.fontId;
     if (parsed.difficulty && typeof parsed.difficulty === 'string') settings.difficulty = parsed.difficulty;
     return settings;
@@ -50,6 +52,7 @@
     try {
       window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
         backgroundId: settings.backgroundId,
+        letterboxId: settings.letterboxId,
         fontId: settings.fontId,
         difficulty: settings.difficulty
       }));
