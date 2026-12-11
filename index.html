@@ -7,7 +7,7 @@
   <meta name="description" content="Simply Crosswords: an endless crossword puzzle game. Pick a difficulty, place letter tiles, solve across and down.">
   <title>Simply Crosswords</title>
   <link rel="stylesheet" href="css/simply-base.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <link rel="stylesheet" href="../DVS%20Hub/shared/editors/crosswords.css?v=2">
   <link rel="stylesheet" href="../DVS%20Hub/shared/dvs-common.css">
   <script src="../DVS%20Hub/shared/dvs-common.js" defer></script>
@@ -19,7 +19,7 @@
   <script src="js/words-expert.js" defer></script>
   <script src="js/engine.js" defer></script>
   <script src="js/store.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/app.js?v=3" defer></script>
 </head>
 <body>
   <main class="app-shell">
@@ -127,7 +127,7 @@
     <p class="eyebrow">THE FRIENDLY RULEBOOK</p><h2>How to play</h2>
     <ul>
       <li><strong>Goal.</strong> Fill every white square so each Across and Down entry reads as a real word.</li>
-      <li><strong>Tiles.</strong> Tap a square to select it, then tap a letter tile or type A-Z. Backspace clears the selected square; arrow keys move around the grid.</li>
+      <li><strong>Tiles.</strong> Tap a square to select it, then tap a letter tile or type A-Z. Typing stays inside the highlighted word; Backspace deletes within it and stops on its first square. Tab jumps to the next word in the same direction (Across stays Across, Down stays Down) and wraps at the end.</li>
       <li><strong>Clues.</strong> Click any clue to jump to its first square. The clue bar shows the active clue as you play.</li>
       <li><strong>Modes.</strong> Beginner uses short 2-5 letter words with plain clues; Expert uses rare, articulate words with oblique clues. Harder modes use bigger grids and more words.</li>
       <li><strong>Checking.</strong> Use Check puzzle to mark wrong letters, Reveal word to fill the active entry, and Clear errors to wipe mistakes. Shuffle clues re-rolls every clue variant for a fresh read.</li>

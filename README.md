@@ -6,7 +6,7 @@ A self-contained crossword puzzle game built with plain HTML, CSS, and JavaScrip
 
 - Pick **Beginner (2-5 letters)**, **Easy (3-6)**, **Medium (4-7)**, **Hard (5-10)**, or **Expert (rare words)** under Choose Your Game. Changing difficulty starts a fresh random puzzle.
 - Every puzzle is generated fresh: the **puzzle format randomizer** lays words out in new across/down arrangements, and the **clue randomizer** picks one of each word's clue variants. Use **Shuffle clues** to re-roll every clue for the same grid.
-- **Tiles:** tap a square to select it, then tap a letter tile or type A-Z. Backspace clears, arrows move, space toggles Across/Down. Click any clue to jump to it; the clue bar always shows the active clue.
+- **Tiles:** tap a square to select it, then tap a letter tile or type A-Z. Typing stays inside the highlighted word; Backspace deletes within it and stops on its first square; arrows move, space toggles Across/Down. **Tab** jumps to the next word in the same direction (Across stays Across, Down stays Down) and wraps at the end. Click any clue to jump to it; the clue bar always shows the active clue.
 - Under **Letters**, use **Check puzzle** to mark wrong letters, **Reveal word** to fill the active entry, and **Clear errors** to wipe mistakes. **New puzzle** deals an endless replacement.
 - A built-in timer starts with each deal via the shared DVS record book.
 - Under **Customize**, pick one of 12 unique **Backgrounds** and one of 12 **Fonts** (including Arial Bold, Times New Roman, and Courier) independently.

@@ -1,4 +1,4 @@
-﻿/* Simply Crosswords - rendering, tiles, input, backgrounds, fonts (Simply pattern). */
+/* Simply Crosswords - rendering, tiles, input, backgrounds, fonts (Simply pattern). */
 (function () {
   'use strict';
 
@@ -315,7 +315,7 @@
       })(letter);
       tilesEl.appendChild(b);
     });
-    [['CLR', 'Clear', clearActive], ['<', 'Back', moveActive.bind(null, 0, -1)], ['>', 'Forward', moveActive.bind(null, 0, 1)]].forEach(function (fn) {
+    [['CLR', 'Clear', clearActive], ['<', 'Back', stepBack], ['>', 'Forward', moveActive.bind(null, 0, 1)]].forEach(function (fn) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'xw-tile fn';
@@ -455,14 +455,98 @@
     render();
   }
 
+  // Typing stays inside the highlighted word: the cursor walks to the next
+  // square of the same entry and parks on its last square once the word is
+  // full, instead of wrapping off into an unrelated entry.
   function advanceAfterLetter() {
-    var ae = activeEntry();
-    if (ae) {
-      if (state.direction === 'across') moveActive(0, 1);
-      else moveActive(1, 0);
-    } else {
-      moveActive(0, 1);
+    if (!state.active) return;
+    var cells = activeEntryCells();
+    var idx = entryIndexOf(cells, state.active.row, state.active.col);
+    if (idx < 0 || idx >= cells.length - 1) return;
+    state.active = { row: cells[idx + 1].row, col: cells[idx + 1].col };
+  }
+
+  // Tabbing hops to the next word in the current direction, in numerical order:
+  // Across stays Across, Down stays Down, wrapping at the last number.
+  function entriesIn(direction) {
+    return state.puzzle.entries.filter(function (e) { return e.dir === direction; });
+  }
+
+  function currentEntryIndex(list) {
+    if (!state.active) return -1;
+    for (var i = 0; i < list.length; i += 1) {
+      if (list[i].row === state.active.row && list[i].col === state.active.col) return i;
     }
+    var cur = activeEntry();
+    if (!cur) return -1;
+    for (var j = 0; j < list.length; j += 1) {
+      if (list[j].number === cur.number) return j;
+    }
+    return -1;
+  }
+
+  function cycleEntry(step) {
+    if (!state.puzzle || !state.active || state.gameOver) return false;
+    var list = entriesIn(state.direction);
+    if (!list.length) return false;
+    var idx = currentEntryIndex(list);
+    var next = idx < 0 ? (step > 0 ? 0 : list.length - 1) : (idx + step + list.length) % list.length;
+    var target = list[next];
+    state.active = { row: target.row, col: target.col };
+    state.errors = [];
+    setMessage(target.number + ' ' + target.dir + ': ' + target.clue);
+    render();
+    return true;
+  }
+
+  // Backspace and Back stay inside the highlighted word: they walk its cells in
+  // order and park on the first square instead of wrapping to another entry.
+  function activeEntryCells() {
+    var e = activeEntry();
+    return e ? E.entryCells(e) : [];
+  }
+
+  function entryIndexOf(cells, row, col) {
+    for (var i = 0; i < cells.length; i += 1) {
+      if (cells[i].row === row && cells[i].col === col) return i;
+    }
+    return -1;
+  }
+
+  function stepBack() {
+    if (!state.active || state.gameOver) return;
+    var cells = activeEntryCells();
+    var idx = entryIndexOf(cells, state.active.row, state.active.col);
+    if (idx <= 0) return;
+    state.active = { row: cells[idx - 1].row, col: cells[idx - 1].col };
+    render();
+  }
+
+  function deleteBackward() {
+    if (!state.active || state.gameOver) return;
+    var cells = activeEntryCells();
+    var idx = entryIndexOf(cells, state.active.row, state.active.col);
+    if (idx < 0) {
+      cells = [{ row: state.active.row, col: state.active.col }];
+      idx = 0;
+    }
+    var target = cells[idx];
+    if (!state.fill[target.row][target.col]) {
+      if (idx === 0) return; // word is empty and we are on its first square
+      target = cells[idx - 1];
+      if (!state.fill[target.row][target.col]) {
+        state.active = { row: target.row, col: target.col };
+        render();
+        return;
+      }
+    }
+    pushHistory();
+    state.fill[target.row][target.col] = '';
+    state.errors = [];
+    state.active = { row: target.row, col: target.col };
+    setMessage('Cleared.');
+    persist();
+    render();
   }
 
   function placeLetter(letter) {
@@ -512,6 +596,16 @@
     render();
   }
 
+  // Tab is reserved for word-hopping only while the player is working in the
+  // game board; elsewhere on the page it keeps its normal focus behavior.
+  function gameHasFocus(target) {
+    var el = document.activeElement || target || null;
+    if (!el || el === document.body || el === document.documentElement) return true;
+    if (!el.closest) return false;
+    if (el.closest('.control-panel, .rules-dialog, .topbar, .dvs-ed-drawer')) return false;
+    return !!el.closest('.play-area');
+  }
+
   // ---- wiring ----
   boardEl.addEventListener('click', function (ev) {
     var cell = ev.target.closest ? ev.target.closest('.xw-cell[data-row]') : null;
@@ -535,21 +629,11 @@
       placeLetter(ev.key.toUpperCase());
       ev.preventDefault();
     } else if (ev.key === 'Backspace' || ev.key === 'Delete') {
-      var r = state.active ? state.active.row : -1;
-      var c = state.active ? state.active.col : -1;
-      if (r >= 0 && !(state.fill[r] && state.fill[r][c])) {
-        if (state.direction === 'across') moveActive(0, -1);
-        else moveActive(1, -1);
-        r = state.active.row; c = state.active.col;
-      }
-      if (r >= 0) {
-        pushHistory();
-        state.fill[r][c] = '';
-        state.errors = [];
-        setMessage('Cleared.');
-        persist();
-        render();
-      }
+      deleteBackward();
+      ev.preventDefault();
+    } else if (ev.key === 'Tab') {
+      if (!gameHasFocus(ev.target)) return;
+      cycleEntry(ev.shiftKey ? -1 : 1);
       ev.preventDefault();
     } else if (ev.key === 'ArrowUp') { moveActive(-1, 0); ev.preventDefault(); }
     else if (ev.key === 'ArrowDown') { moveActive(1, 0); ev.preventDefault(); }

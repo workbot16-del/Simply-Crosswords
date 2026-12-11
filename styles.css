@@ -42,9 +42,22 @@
   pointer-events: none;
 }
 .xw-cell.given .ch { color: #2f6b4f; }
-.xw-cell.active { outline: 3px solid var(--piece-highlight, #f4d28f); outline-offset: 1px; }
-.xw-cell.related { box-shadow: inset 0 0 0 2px #f4d28f88; }
+/* Highlighted word: warm amber wash over every square in the active entry. */
+.xw-cell.open.related {
+  background: #ffe4a6;
+  box-shadow: inset 0 0 0 2px #e8b45c;
+}
+.xw-cell.open.related .num { color: #8a5a1f; }
+/* Active square: the brightest tile in the word. */
+.xw-cell.open.active {
+  background: #ffc352;
+  outline: 3px solid var(--piece-highlight, #ffb020);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px #c98a2e, 0 0 16px #ffb84dcc;
+}
+.xw-cell.open.active .num { color: #7a4a10; }
 .xw-cell.error { box-shadow: inset 0 0 0 3px #be5146; }
+.xw-cell.open.error.active { box-shadow: 0 0 0 2px #c98a2e, 0 0 16px #ffb84dcc, inset 0 0 0 3px #be5146; }
 .xw-cell.locked { cursor: default; }
 .xw-tiles {
   display: grid;
