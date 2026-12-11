@@ -1,0 +1,662 @@
+﻿/* Simply Crosswords - rendering, tiles, input, backgrounds, fonts (Simply pattern). */
+(function () {
+  'use strict';
+
+  var E = window.CrosswordEngine;
+  var Store = window.CrosswordStore;
+  var DVS = window.DVS || null;
+
+  if (DVS) {
+    try { DVS.attachGame({ id: 'simply-crosswords', name: 'Simply Crosswords' }); } catch (err) {}
+  }
+
+  var boardEl = document.getElementById('xw-board');
+  var tilesEl = document.getElementById('xw-tiles');
+  var frameEl = document.getElementById('table-frame');
+  var messageEl = document.getElementById('game-message');
+  var clueBarEl = document.getElementById('clue-bar');
+  var acrossEl = document.getElementById('clues-across');
+  var downEl = document.getElementById('clues-down');
+  var modePill = document.getElementById('mode-label');
+  var difficultySelect = document.getElementById('difficulty');
+  var difficultyHint = document.getElementById('difficulty-hint');
+  var backgroundSelect = document.getElementById('background-style');
+  var fontSelect = document.getElementById('font-style');
+  var undoButton = document.getElementById('undo-move');
+
+  var BACKGROUNDS = [
+    { id: 'midnight-library', name: 'Midnight Library', img: 'midnight-library.png' },
+    { id: 'sunrise-dunes', name: 'Sunrise Dunes', img: 'sunrise-dunes.png' },
+    { id: 'ocean-tide', name: 'Ocean Tide', img: 'ocean-tide.png' },
+    { id: 'forest-canopy', name: 'Forest Canopy', img: 'forest-canopy.png' },
+    { id: 'lavender-mist', name: 'Lavender Mist', img: 'lavender-mist.png' },
+    { id: 'charcoal-slate', name: 'Charcoal Slate', img: 'charcoal-slate.png' },
+    { id: 'emerald-felt', name: 'Emerald Felt', img: 'emerald-felt.png' },
+    { id: 'royal-indigo', name: 'Royal Indigo', img: 'royal-indigo.png' },
+    { id: 'desert-parchment', name: 'Desert Parchment', img: 'desert-parchment.png' },
+    { id: 'cherry-blossom', name: 'Cherry Blossom', img: 'cherry-blossom.png' },
+    { id: 'arctic-frost', name: 'Arctic Frost', img: 'arctic-frost.png' },
+    { id: 'ember-night', name: 'Ember Night', img: 'ember-night.png' }
+  ];
+
+  var FONTS = [
+    { id: 'arial-bold', name: 'Arial Bold', cls: 'font-arial-bold' },
+    { id: 'times', name: 'Times New Roman', cls: 'font-times' },
+    { id: 'courier', name: 'Courier', cls: 'font-courier' },
+    { id: 'verdana', name: 'Verdana', cls: 'font-verdana' },
+    { id: 'trebuchet', name: 'Trebuchet', cls: 'font-trebuchet' },
+    { id: 'georgia', name: 'Georgia Italic', cls: 'font-georgia' },
+    { id: 'impact', name: 'Impact', cls: 'font-impact' },
+    { id: 'comic', name: 'Comic Sans', cls: 'font-comic' },
+    { id: 'palace', name: 'Palatino', cls: 'font-palace' },
+    { id: 'lucida', name: 'Lucida Console', cls: 'font-lucida' },
+    { id: 'garamond', name: 'Garamond', cls: 'font-garamond' },
+    { id: 'tahoma', name: 'Tahoma Bold', cls: 'font-tahoma' }
+  ];
+
+  var HINTS = {
+    beginner: 'Short everyday words with simple clues.',
+    easy: 'Familiar words (3-6 letters) with plain clues.',
+    medium: 'Longer words (4-7 letters) with fair clues.',
+    hard: 'Tricky words (5-10 letters) with cryptic-leaning clues.',
+    expert: 'Rare, articulate words with oblique clues.'
+  };
+
+  function backgroundById(id) {
+    for (var i = 0; i < BACKGROUNDS.length; i += 1) if (BACKGROUNDS[i].id === id) return BACKGROUNDS[i];
+    return BACKGROUNDS[0];
+  }
+
+  function fontById(id) {
+    for (var i = 0; i < FONTS.length; i += 1) if (FONTS[i].id === id) return FONTS[i];
+    return FONTS[0];
+  }
+
+  function bankFor(difficulty) {
+    var W = window.CrosswordWords || {};
+    if (difficulty === 'easy') return W.easy || [];
+    if (difficulty === 'medium') return W.medium || [];
+    if (difficulty === 'hard') return W.hard || [];
+    if (difficulty === 'expert') return W.expert || [];
+    return W.beginner || [];
+  }
+
+  var settings = Store.loadSettings();
+  if (!backgroundById(settings.backgroundId)) settings.backgroundId = 'midnight-library';
+  if (!fontById(settings.fontId)) settings.fontId = 'arial-bold';
+  if (!E.DIFFICULTY[settings.difficulty]) settings.difficulty = 'beginner';
+
+  BACKGROUNDS.forEach(function (b, i) {
+    var o = document.createElement('option');
+    o.value = b.id;
+    o.textContent = String(i + 1).padStart(2, '0') + ' \u00B7 ' + b.name;
+    backgroundSelect.appendChild(o);
+  });
+  FONTS.forEach(function (f, i) {
+    var o = document.createElement('option');
+    o.value = f.id;
+    o.textContent = String(i + 1).padStart(2, '0') + ' \u00B7 ' + f.name;
+    fontSelect.appendChild(o);
+  });
+  backgroundSelect.value = settings.backgroundId;
+  fontSelect.value = settings.fontId;
+  difficultySelect.value = settings.difficulty;
+
+  var state = {
+    puzzle: null,
+    fill: null,
+    active: null, // {row, col}
+    direction: 'across',
+    history: [],
+    gameOver: false,
+    errors: [],
+    stats: Store.loadStats()
+  };
+
+  function newSeed() {
+    return Math.floor(Math.random() * 4294967296);
+  }
+
+  function snapshot() {
+    return { fill: state.fill.map(function (r) { return r.slice(); }), gameOver: state.gameOver };
+  }
+
+  function pushHistory() {
+    state.history.push(snapshot());
+    if (state.history.length > 300) state.history.shift();
+  }
+
+  function persist() {
+    Store.saveSettings(settings);
+    if (state.puzzle) {
+      Store.saveGame({
+        difficulty: state.puzzle.difficulty,
+        seed: state.puzzle.seed,
+        solution: state.puzzle.solution,
+        entries: state.puzzle.entries,
+        fill: state.fill,
+        moves: 0,
+        checks: 0
+      });
+    }
+  }
+
+  function startSessionTimer() {
+    if (DVS && typeof DVS.startTimer === 'function') {
+      try { DVS.startTimer(labelFor(settings.difficulty)); } catch (err) {}
+    }
+  }
+
+  function labelFor(difficulty) {
+    var d = E.DIFFICULTY[difficulty] || E.DIFFICULTY.beginner;
+    return d.label.toUpperCase();
+  }
+
+  function newPuzzle(difficulty, seed) {
+    var bank = bankFor(difficulty);
+    var puzzle = E.generate(bank, difficulty, seed);
+    state.puzzle = puzzle;
+    state.fill = E.emptyFill(puzzle.rows, puzzle.cols);
+    state.history = [];
+    state.gameOver = false;
+    state.errors = [];
+    state.active = firstOpenCell();
+    state.direction = 'across';
+    state.stats = Store.recordGameStarted(state.stats);
+    setMessage('Fresh puzzle \u2014 ' + puzzle.clueCount + ' clues. Tap a square to begin.');
+    persist();
+    render();
+  }
+
+  function requestNewGame(action) {
+    if (DVS && typeof DVS.confirmNewGame === 'function') {
+      try { DVS.confirmNewGame(action); return; } catch (err) {}
+    }
+    action();
+  }
+
+  function firstOpenCell() {
+    var s = state.puzzle.solution;
+    for (var r = 0; r < s.length; r += 1) {
+      for (var c = 0; c < s[r].length; c += 1) {
+        if (s[r][c] !== null) return { row: r, col: c };
+      }
+    }
+    return null;
+  }
+
+  function setMessage(text, kind) {
+    state.message = text;
+    messageEl.textContent = text;
+    messageEl.classList.toggle('win', kind === 'win');
+    messageEl.classList.toggle('error', kind === 'error');
+  }
+
+  function numMap() {
+    var map = {};
+    state.puzzle.entries.forEach(function (e) {
+      var key = e.row + ',' + e.col;
+      if (!map[key]) map[key] = e.number;
+    });
+    return map;
+  }
+
+  function entryAt(row, col, dir) {
+    var best = null;
+    state.puzzle.entries.forEach(function (e) {
+      if (e.dir !== dir) return;
+      var cells = E.entryCells(e);
+      for (var i = 0; i < cells.length; i += 1) {
+        if (cells[i].row === row && cells[i].col === col) { best = e; break; }
+      }
+    });
+    return best;
+  }
+
+  function activeEntry() {
+    if (!state.active) return null;
+    var found = entryAt(state.active.row, state.active.col, state.direction);
+    if (found) return found;
+    var other = state.direction === 'across' ? 'down' : 'across';
+    var alt = entryAt(state.active.row, state.active.col, other);
+    if (alt) { state.direction = other; return alt; }
+    return null;
+  }
+
+  function relatedCells() {
+    var e = activeEntry();
+    if (!e) return [];
+    return E.entryCells(e);
+  }
+
+  function isRelated(row, col) {
+    var cells = relatedCells();
+    for (var i = 0; i < cells.length; i += 1) {
+      if (cells[i].row === row && cells[i].col === col) return true;
+    }
+    return false;
+  }
+
+  function isError(row, col) {
+    for (var i = 0; i < state.errors.length; i += 1) {
+      if (state.errors[i].row === row && state.errors[i].col === col) return true;
+    }
+    return false;
+  }
+
+  function entrySolved(entry) {
+    var cells = E.entryCells(entry);
+    for (var i = 0; i < cells.length; i += 1) {
+      var v = state.fill[cells[i].row][cells[i].col];
+      if (v !== entry.word[i]) return false;
+    }
+    return true;
+  }
+
+  function renderBoard() {
+    var sol = state.puzzle.solution;
+    var nums = numMap();
+    boardEl.replaceChildren();
+    boardEl.style.gridTemplateColumns = 'repeat(' + state.puzzle.cols + ', minmax(0, 1fr))';
+    boardEl.classList.remove('font-arial-bold', 'font-times', 'font-courier', 'font-verdana', 'font-trebuchet', 'font-georgia', 'font-impact', 'font-comic', 'font-palace', 'font-lucida', 'font-garamond', 'font-tahoma');
+    boardEl.classList.add(fontById(settings.fontId).cls);
+    for (var r = 0; r < sol.length; r += 1) {
+      for (var c = 0; c < sol[r].length; c += 1) {
+        (function (row, col) {
+          var cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'xw-cell';
+          cell.dataset.row = String(row);
+          cell.dataset.col = String(col);
+          if (sol[row][col] === null) {
+            cell.classList.add('block');
+            cell.tabIndex = -1;
+            cell.setAttribute('aria-label', 'Blocked square');
+            cell.disabled = true;
+          } else {
+            cell.classList.add('open');
+            cell.setAttribute('aria-label', 'Row ' + (row + 1) + ' column ' + (col + 1));
+            var n = nums[row + ',' + col];
+            if (n) {
+              var num = document.createElement('span');
+              num.className = 'num';
+              num.textContent = String(n);
+              cell.appendChild(num);
+            }
+            var ch = document.createElement('span');
+            ch.className = 'ch';
+            ch.textContent = state.fill[row][col] || '';
+            cell.appendChild(ch);
+            if (state.active && state.active.row === row && state.active.col === col) cell.classList.add('active');
+            else if (isRelated(row, col)) cell.classList.add('related');
+            if (isError(row, col)) cell.classList.add('error');
+          }
+          boardEl.appendChild(cell);
+        })(r, c);
+      }
+    }
+  }
+
+  function renderTiles() {
+    tilesEl.replaceChildren();
+    tilesEl.classList.remove('font-arial-bold', 'font-times', 'font-courier', 'font-verdana', 'font-trebuchet', 'font-georgia', 'font-impact', 'font-comic', 'font-palace', 'font-lucida', 'font-garamond', 'font-tahoma');
+    tilesEl.classList.add(fontById(settings.fontId).cls);
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (letter) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'xw-tile';
+      b.textContent = letter;
+      b.setAttribute('aria-label', 'Letter ' + letter);
+      (function (L) {
+        b.addEventListener('click', function () { placeLetter(L); });
+      })(letter);
+      tilesEl.appendChild(b);
+    });
+    [['CLR', 'Clear', clearActive], ['<', 'Back', moveActive.bind(null, 0, -1)], ['>', 'Forward', moveActive.bind(null, 0, 1)]].forEach(function (fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'xw-tile fn';
+      b.textContent = fn[0];
+      b.setAttribute('aria-label', fn[1]);
+      b.addEventListener('click', fn[2]);
+      tilesEl.appendChild(b);
+    });
+  }
+
+  function entryLabel(e) {
+    return e.number + '. ' + e.clue + ' (' + e.len + ')';
+  }
+
+  function renderClues() {
+    acrossEl.replaceChildren();
+    downEl.replaceChildren();
+    var cur = activeEntry();
+    state.puzzle.entries.filter(function (e) { return e.dir === 'across'; }).forEach(function (e) {
+      var li = document.createElement('li');
+      li.textContent = entryLabel(e);
+      li.dataset.number = String(e.number);
+      if (entrySolved(e)) li.classList.add('done');
+      if (cur && cur.number === e.number && cur.dir === 'across') li.classList.add('current');
+      li.addEventListener('click', function () {
+        state.active = { row: e.row, col: e.col };
+        state.direction = 'across';
+        render();
+      });
+      acrossEl.appendChild(li);
+    });
+    state.puzzle.entries.filter(function (e) { return e.dir === 'down'; }).forEach(function (e) {
+      var li = document.createElement('li');
+      li.textContent = entryLabel(e);
+      li.dataset.number = String(e.number);
+      if (entrySolved(e)) li.classList.add('done');
+      if (cur && cur.number === e.number && cur.dir === 'down') li.classList.add('current');
+      li.addEventListener('click', function () {
+        state.active = { row: e.row, col: e.col };
+        state.direction = 'down';
+        render();
+      });
+      downEl.appendChild(li);
+    });
+    var ae = activeEntry();
+    clueBarEl.textContent = ae ? (ae.number + ' ' + (ae.dir === 'across' ? 'Across' : 'Down') + ': ' + ae.clue) : 'Pick a square to see its clue.';
+  }
+
+  function applyLook() {
+    var bg = backgroundById(settings.backgroundId);
+    frameEl.style.setProperty('--bg-img', 'url("assets/backgrounds/' + bg.img + '")');
+    var preview = document.getElementById('xw-style-preview');
+    if (preview) {
+      preview.innerHTML = '';
+      var dot = document.createElement('span');
+      dot.className = 'preview-back';
+      dot.style.backgroundImage = 'url("assets/backgrounds/' + bg.img + '")';
+      dot.title = bg.name;
+      preview.appendChild(dot);
+      var fdot = document.createElement('span');
+      fdot.className = 'preview-face-dot deck-preview ' + fontById(settings.fontId).cls;
+      fdot.textContent = 'Ag';
+      fdot.title = fontById(settings.fontId).name;
+      fdot.style.display = 'grid';
+      fdot.style.placeItems = 'center';
+      fdot.style.fontSize = '22px';
+      preview.appendChild(fdot);
+    }
+  }
+
+  function renderChrome() {
+    modePill.textContent = labelFor(state.puzzle.difficulty);
+    difficultyHint.textContent = HINTS[state.puzzle.difficulty] || '';
+    document.getElementById('top-player-subtitle').textContent = state.puzzle.clueCount + ' CLUES';
+    document.getElementById('bottom-player-subtitle').textContent = 'PLAYER';
+    document.getElementById('top-captured').textContent = 'FILLED ' + countFilled() + '/' + countOpen();
+    document.getElementById('bottom-captured').textContent = 'MOVES — · CHECKS —';
+    document.getElementById('bottom-turn-tag').classList.toggle('active', !state.gameOver);
+    undoButton.disabled = state.history.length === 0;
+  }
+
+  function countOpen() {
+    var n = 0;
+    state.puzzle.solution.forEach(function (row) {
+      row.forEach(function (c) { if (c !== null) n += 1; });
+    });
+    return n;
+  }
+
+  function countFilled() {
+    var n = 0;
+    state.fill.forEach(function (row) {
+      row.forEach(function (c) { if (c) n += 1; });
+    });
+    return n;
+  }
+
+  function render() {
+    if (!state.puzzle) return;
+    applyLook();
+    renderBoard();
+    renderTiles();
+    renderClues();
+    renderChrome();
+    messageEl.textContent = state.message;
+  }
+
+  function setActive(row, col, toggle) {
+    var sol = state.puzzle.solution;
+    if (row < 0 || col < 0 || row >= sol.length || col >= sol[0].length) return;
+    if (sol[row][col] === null) return;
+    if (toggle && state.active && state.active.row === row && state.active.col === col) {
+      state.direction = state.direction === 'across' ? 'down' : 'across';
+    } else {
+      state.active = { row: row, col: col };
+    }
+    state.errors = [];
+    var ae = activeEntry();
+    setMessage(ae ? (ae.number + ' ' + ae.dir + ': ' + ae.clue) : 'Pick a square.');
+    render();
+  }
+
+  function moveActive(dr, dc) {
+    if (!state.active) return;
+    var sol = state.puzzle.solution;
+    var r = state.active.row + dr, c = state.active.col + dc;
+    var guard = 0;
+    while (guard < 400) {
+      if (r < 0) r = sol.length - 1;
+      if (r >= sol.length) r = 0;
+      if (c < 0) c = sol[0].length - 1;
+      if (c >= sol[0].length) c = 0;
+      if (sol[r][c] !== null) break;
+      r += dr; c += dc; guard += 1;
+    }
+    state.active = { row: r, col: c };
+    render();
+  }
+
+  function advanceAfterLetter() {
+    var ae = activeEntry();
+    if (ae) {
+      if (state.direction === 'across') moveActive(0, 1);
+      else moveActive(1, 0);
+    } else {
+      moveActive(0, 1);
+    }
+  }
+
+  function placeLetter(letter) {
+    if (state.gameOver || !state.active) return;
+    var r = state.active.row, c = state.active.col;
+    if (state.puzzle.solution[r][c] === null) return;
+    pushHistory();
+    state.fill[r][c] = letter;
+    state.errors = [];
+    setMessage('Placed ' + letter + '.');
+    persist();
+    advanceAfterLetter();
+    finishIfWon();
+    render();
+  }
+
+  function clearActive() {
+    if (state.gameOver || !state.active) return;
+    var r = state.active.row, c = state.active.col;
+    if (!state.fill[r][c]) return;
+    pushHistory();
+    state.fill[r][c] = '';
+    state.errors = [];
+    setMessage('Cleared.');
+    persist();
+    render();
+  }
+
+  function finishIfWon() {
+    var res = E.checkPuzzle(state.puzzle.solution, state.fill);
+    if (res.solved) {
+      state.gameOver = true;
+      state.stats = Store.recordGameWon(state.stats, 0);
+      if (DVS && typeof DVS.completeGame === 'function') {
+        try { DVS.completeGame({ won: true, moves: 1, mode: labelFor(state.puzzle.difficulty) }); } catch (err) {}
+      }
+      Store.clearGame();
+      setMessage('Solved! Every word is correct. Start a new puzzle.', 'win');
+      return true;
+    }
+    return false;
+  }
+
+  function focusEntry(e) {
+    state.active = { row: e.row, col: e.col };
+    state.direction = e.dir;
+    render();
+  }
+
+  // ---- wiring ----
+  boardEl.addEventListener('click', function (ev) {
+    var cell = ev.target.closest ? ev.target.closest('.xw-cell[data-row]') : null;
+    if (!cell || cell.classList.contains('block')) return;
+    var r = Number(cell.dataset.row), c = Number(cell.dataset.col);
+    setActive(r, c, true);
+  });
+
+  document.addEventListener('xw-exit-edit', function () {
+    if (!state.puzzle) return;
+    render();
+    setMessage('Back to the puzzle.');
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (!state.puzzle || state.gameOver) return;
+    var tag = (ev.target && ev.target.tagName) || '';
+    if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (/^[a-zA-Z]$/.test(ev.key)) {
+      placeLetter(ev.key.toUpperCase());
+      ev.preventDefault();
+    } else if (ev.key === 'Backspace' || ev.key === 'Delete') {
+      var r = state.active ? state.active.row : -1;
+      var c = state.active ? state.active.col : -1;
+      if (r >= 0 && !(state.fill[r] && state.fill[r][c])) {
+        if (state.direction === 'across') moveActive(0, -1);
+        else moveActive(1, -1);
+        r = state.active.row; c = state.active.col;
+      }
+      if (r >= 0) {
+        pushHistory();
+        state.fill[r][c] = '';
+        state.errors = [];
+        setMessage('Cleared.');
+        persist();
+        render();
+      }
+      ev.preventDefault();
+    } else if (ev.key === 'ArrowUp') { moveActive(-1, 0); ev.preventDefault(); }
+    else if (ev.key === 'ArrowDown') { moveActive(1, 0); ev.preventDefault(); }
+    else if (ev.key === 'ArrowLeft') { moveActive(0, -1); ev.preventDefault(); }
+    else if (ev.key === 'ArrowRight') { moveActive(0, 1); ev.preventDefault(); }
+    else if (ev.key === ' ') {
+      state.direction = state.direction === 'across' ? 'down' : 'across';
+      render();
+      ev.preventDefault();
+    }
+  });
+
+  document.getElementById('new-game').addEventListener('click', function () {
+    requestNewGame(function () {
+      newPuzzle(difficultySelect.value, newSeed());
+      startSessionTimer();
+    });
+  });
+
+  difficultySelect.addEventListener('change', function () {
+    settings.difficulty = difficultySelect.value;
+    requestNewGame(function () {
+      newPuzzle(settings.difficulty, newSeed());
+      startSessionTimer();
+    });
+  });
+
+  backgroundSelect.addEventListener('change', function () {
+    settings.backgroundId = backgroundSelect.value;
+    persist();
+    render();
+  });
+
+  fontSelect.addEventListener('change', function () {
+    settings.fontId = fontSelect.value;
+    persist();
+    render();
+  });
+
+  undoButton.addEventListener('click', function () {
+    if (!state.history.length) return;
+    var last = state.history.pop();
+    state.fill = last.fill.map(function (r) { return r.slice(); });
+    state.gameOver = last.gameOver;
+    state.errors = [];
+    setMessage('Undone.');
+    persist();
+    render();
+  });
+
+  document.getElementById('check-puzzle').addEventListener('click', function () {
+    var res = E.checkPuzzle(state.puzzle.solution, state.fill);
+    state.errors = res.errors;
+    if (res.solved) { finishIfWon(); render(); return; }
+    if (!res.errors.length) setMessage('No wrong letters yet (' + res.correct + '/' + res.total + ').', '');
+    else setMessage(res.errors.length + ' wrong letter' + (res.errors.length === 1 ? '' : 's') + ' marked.', 'error');
+    render();
+  });
+
+  document.getElementById('shuffle-clues').addEventListener('click', function () {
+    E.shuffleClues(state.puzzle.entries, bankFor(state.puzzle.difficulty), Math.random);
+    setMessage('Clues reshuffled.');
+    persist();
+    render();
+  });
+
+  document.getElementById('reveal-word').addEventListener('click', function () {
+    var ae = activeEntry();
+    if (!ae) return;
+    pushHistory();
+    E.entryCells(ae).forEach(function (cell, i) {
+      state.fill[cell.row][cell.col] = ae.word[i];
+    });
+    state.errors = [];
+    setMessage('Revealed ' + ae.number + ' ' + ae.dir + '.');
+    persist();
+    finishIfWon();
+    render();
+  });
+
+  document.getElementById('clear-errors').addEventListener('click', function () {
+    if (!state.errors.length) { setMessage('No marked errors to clear.'); render(); return; }
+    pushHistory();
+    state.errors.forEach(function (cell) { state.fill[cell.row][cell.col] = ''; });
+    state.errors = [];
+    setMessage('Errors cleared.');
+    persist();
+    render();
+  });
+
+  // ---- boot ----
+  function boot() {
+    var saved = Store.loadGame();
+    if (saved && saved.solution && saved.entries && saved.fill && E.DIFFICULTY[saved.difficulty]) {
+      state.puzzle = saved;
+      state.fill = saved.fill;
+      state.active = firstOpenCell();
+      state.direction = 'across';
+      settings.difficulty = saved.difficulty;
+      difficultySelect.value = saved.difficulty;
+      setMessage('Welcome back — puzzle restored.');
+      if (DVS && typeof DVS.resumeTimer === 'function') {
+        try { DVS.resumeTimer(labelFor(saved.difficulty)); } catch (err) {}
+      }
+    } else {
+      newPuzzle(settings.difficulty, newSeed());
+      startSessionTimer();
+      return;
+    }
+    render();
+  }
+
+  boot();
+})();

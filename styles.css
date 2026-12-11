@@ -1,0 +1,137 @@
+/* Simply Crosswords - grid, tiles, clues, backgrounds, fonts. */
+.xw-frame {
+  background-color: #1e2b24;
+  background-image: var(--bg-img, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.xw-board {
+  display: grid;
+  gap: 3px;
+  justify-content: center;
+  padding: 6px;
+}
+.xw-cell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  border-radius: 5px;
+  border: 1px solid #ffffff2e;
+  background: #00000038;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+.xw-cell.block { background: transparent; border-color: transparent; cursor: default; }
+.xw-cell.open { background: #f6f1e6; color: #1c1e1e; }
+.xw-cell .num {
+  position: absolute;
+  top: 1px; left: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #6b6257;
+  pointer-events: none;
+}
+.xw-cell .ch {
+  font-size: clamp(15px, 2.4vw, 24px);
+  line-height: 1;
+  pointer-events: none;
+}
+.xw-cell.given .ch { color: #2f6b4f; }
+.xw-cell.active { outline: 3px solid var(--piece-highlight, #f4d28f); outline-offset: 1px; }
+.xw-cell.related { box-shadow: inset 0 0 0 2px #f4d28f88; }
+.xw-cell.error { box-shadow: inset 0 0 0 3px #be5146; }
+.xw-cell.locked { cursor: default; }
+.xw-tiles {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #ffffff1a;
+  border-radius: 8px;
+  background: #00000030;
+}
+.xw-tile {
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  border: 1px solid #00000033;
+  background: #f6f1e6;
+  color: #1c1e1e;
+  font-weight: 800;
+  font-size: clamp(14px, 2vw, 21px);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 4px #00000055;
+}
+.xw-tile:hover { transform: translateY(-2px); }
+.xw-tile:active { transform: translateY(0); }
+.xw-tile.fn {
+  background: #292e2f;
+  color: #e2ded5;
+  border-color: #ffffff2b;
+  font-size: clamp(10px, 1.4vw, 13px);
+}
+.clue-bar {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #f0e7cf;
+  font-size: 13px;
+  letter-spacing: .2px;
+  padding: 6px 12px;
+  margin-top: 10px;
+  border: 1px solid #f4d28f33;
+  border-radius: 8px;
+  background: #10131480;
+}
+.clue-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.clue-col {
+  border: 1px solid #ffffff12;
+  border-radius: 8px;
+  background: #1c2021ee;
+  padding: 12px 12px 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+.clue-col h2 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #d4a970;
+}
+.clue-col ol { margin: 0; padding-left: 20px; color: #c9c5ba; font-size: 12px; line-height: 1.6; }
+.clue-col li { margin-bottom: 5px; cursor: pointer; border-radius: 4px; padding: 1px 4px; }
+.clue-col li:hover { background: #ffffff10; color: #f0e7cf; }
+.clue-col li.done { text-decoration: line-through; opacity: .55; }
+.clue-col li.current { background: #c08a5733; color: #f4d28f; }
+.font-arial-bold { font-family: Arial, Helvetica, sans-serif; font-weight: 700; }
+.font-times { font-family: Georgia, 'Times New Roman', serif; }
+.font-courier { font-family: 'Courier New', Courier, monospace; font-weight: 700; }
+.font-verdana { font-family: Verdana, Geneva, sans-serif; }
+.font-trebuchet { font-family: 'Trebuchet MS', Verdana, sans-serif; }
+.font-georgia { font-family: Georgia, serif; font-style: italic; }
+.font-impact { font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; letter-spacing: 1px; }
+.font-comic { font-family: 'Comic Sans MS', 'Comic Sans', cursive; }
+.font-palace { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; }
+.font-lucida { font-family: 'Lucida Console', Monaco, monospace; }
+.font-garamond { font-family: Garamond, 'Adobe Garamond Pro', serif; }
+.font-tahoma { font-family: Tahoma, Geneva, sans-serif; font-weight: 700; }
+@media (max-width: 680px) {
+  .xw-tiles { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .clue-panels { grid-template-columns: 1fr; }
+  .clue-col { max-height: 180px; }
+}

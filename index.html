@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171a1c">
+  <meta name="description" content="Simply Crosswords: an endless crossword puzzle game. Pick a difficulty, place letter tiles, solve across and down.">
+  <title>Simply Crosswords</title>
+  <link rel="stylesheet" href="css/simply-base.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../DVS%20Hub/shared/dvs-common.css">
+  <script src="../DVS%20Hub/shared/dvs-common.js" defer></script>
+  <script src="../DVS%20Hub/shared/editors/crosswords.js" data-game="crosswords" data-multiplayer="false" defer></script>
+  <script src="js/words-beginner.js" defer></script>
+  <script src="js/words-easy.js" defer></script>
+  <script src="js/words-medium.js" defer></script>
+  <script src="js/words-hard.js" defer></script>
+  <script src="js/words-expert.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Simply Crosswords home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>simply<span class="brand-light"> crosswords</span></span>
+      </a>
+      <span class="top-note">Endless puzzles, beautifully lettered.</span>
+      <button class="icon-button" id="rules-button" type="button" aria-label="Show game rules" title="Rules">?</button>
+    </header>
+
+    <div class="game-layout">
+      <section class="play-area" aria-label="Crossword game">
+        <div class="game-heading">
+          <div>
+            <p class="eyebrow">WORDS, WOVEN</p>
+            <h1>Simply Crosswords</h1>
+          </div>
+          <div class="game-mode-pill"><span class="status-dot"></span><span id="mode-label">BEGINNER</span></div>
+        </div>
+
+        <div class="player-strip" id="player-top">
+          <div class="player-identity"><span class="player-piece" id="top-player-piece" aria-hidden="true">A</span><div><strong id="top-player-name">Clues</strong><small id="top-player-subtitle">ACROSS &amp; DOWN</small></div></div>
+          <span class="captured-tray" id="top-captured" aria-label="Puzzle status"></span>
+          <span class="player-turn-tag" id="top-turn-tag"></span>
+        </div>
+
+        <div class="board-frame xw-frame" id="table-frame">
+          <div class="xw-board" id="xw-board" role="grid" aria-label="Crossword grid"></div>
+          <div class="xw-tiles" id="xw-tiles" aria-label="Letter tiles"></div>
+        </div>
+
+        <div class="player-strip bottom-player" id="player-bottom">
+          <div class="player-identity"><span class="player-piece" id="bottom-player-piece" aria-hidden="true">Z</span><div><strong id="bottom-player-name">You</strong><small id="bottom-player-subtitle">PLAYER</small></div></div>
+          <span class="captured-tray" id="bottom-captured" aria-label="Score details"></span>
+          <span class="player-turn-tag" id="bottom-turn-tag"></span>
+        </div>
+        <div class="clue-bar" id="clue-bar" role="status" aria-live="polite">Pick a square to see its clue.</div>
+        <div class="game-message" id="game-message" role="status" aria-live="polite">Your move.</div>
+
+        <section class="clue-panels" aria-label="Clue lists">
+          <div class="clue-col">
+            <h2>Across</h2>
+            <ol id="clues-across"></ol>
+          </div>
+          <div class="clue-col">
+            <h2>Down</h2>
+            <ol id="clues-down"></ol>
+          </div>
+        </section>
+      </section>
+
+      <aside class="control-panel" aria-label="Game settings">
+        <section class="panel-section">
+          <div class="section-heading"><span class="step-number">01</span><h2>Choose Your Game</h2></div>
+          <span class="field-label" id="difficulty-label">Difficulty</span>
+          <div class="select-wrap theme-select-wrap">
+            <select id="difficulty" aria-label="Choose difficulty">
+              <option value="beginner">Beginner (2-5 letters)</option>
+              <option value="easy">Easy (3-6 letters)</option>
+              <option value="medium">Medium (4-7 letters)</option>
+              <option value="hard">Hard (5-10 letters)</option>
+              <option value="expert">Expert (rare words)</option>
+            </select>
+            <span class="select-chevron" aria-hidden="true">&#8964;</span>
+          </div>
+          <p class="online-status" id="difficulty-hint">Short everyday words with simple clues.</p>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading"><span class="step-number">02</span><h2>Letters</h2></div>
+          <button type="button" class="new-game-button" id="check-puzzle"><span aria-hidden="true">&#10003;</span> Check puzzle</button>
+          <button type="button" class="quiet-button" id="shuffle-clues">Shuffle clues</button>
+          <button type="button" class="quiet-button" id="reveal-word">Reveal word</button>
+          <button type="button" class="quiet-button" id="clear-errors">Clear errors</button>
+        </section>
+
+        <section class="panel-section theme-section">
+          <div class="section-heading"><span class="step-number">03</span><h2>Customize</h2></div>
+          <label class="field-label" for="background-style">Backgrounds</label>
+          <div class="select-wrap theme-select-wrap"><select id="background-style" aria-label="Choose background"></select><span class="select-chevron" aria-hidden="true">&#8964;</span></div>
+          <label class="field-label independent-label" for="font-style">Fonts</label>
+          <div class="select-wrap theme-select-wrap"><select id="font-style" aria-label="Choose font"></select><span class="select-chevron" aria-hidden="true">&#8964;</span></div>
+          <div class="style-preview" id="xw-style-preview" aria-hidden="true"></div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading"><span class="step-number">04</span><h2>Ready when you are</h2></div>
+          <button type="button" class="new-game-button" id="new-game"><span aria-hidden="true">&#8635;</span> New puzzle</button>
+          <button type="button" class="quiet-button" id="undo-move" disabled>Undo last move</button>
+        </section>
+
+        <div class="rules-card">
+          <span class="rules-icon" aria-hidden="true">&#10035;</span>
+          <div><strong>A friendly reminder</strong><p id="rules-hint">Tap a square, then tap a letter tile or type. Click a clue to jump to it.</p><button type="button" id="read-rules">Read the rules <span aria-hidden="true">&rarr;</span></button></div>
+        </div>
+        <footer class="panel-footer"><span>SIMPLY CROSSWORDS</span><span>ENDLESS WORDPLAY</span></footer>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="rules-dialog" class="rules-dialog">
+    <form method="dialog"><button class="dialog-close" aria-label="Close rules">&times;</button></form>
+    <p class="eyebrow">THE FRIENDLY RULEBOOK</p><h2>How to play</h2>
+    <ul>
+      <li><strong>Goal.</strong> Fill every white square so each Across and Down entry reads as a real word.</li>
+      <li><strong>Tiles.</strong> Tap a square to select it, then tap a letter tile or type A-Z. Backspace clears the selected square; arrow keys move around the grid.</li>
+      <li><strong>Clues.</strong> Click any clue to jump to its first square. The clue bar shows the active clue as you play.</li>
+      <li><strong>Modes.</strong> Beginner uses short 2-5 letter words with plain clues; Expert uses rare, articulate words with oblique clues. Harder modes use bigger grids and more words.</li>
+      <li><strong>Checking.</strong> Use Check puzzle to mark wrong letters, Reveal word to fill the active entry, and Clear errors to wipe mistakes. Shuffle clues re-rolls every clue variant for a fresh read.</li>
+      <li><strong>Winning.</strong> Every letter correct completes the puzzle &mdash; a new one is only ever a New puzzle away.</li>
+    </ul>
+    <button class="new-game-button dialog-done" type="button" id="close-rules">Got it</button>
+  </dialog>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var dialog = document.getElementById('rules-dialog');
+      document.getElementById('rules-button').addEventListener('click', function () { dialog.showModal(); });
+      document.getElementById('read-rules').addEventListener('click', function () { dialog.showModal(); });
+      document.getElementById('close-rules').addEventListener('click', function () { dialog.close(); });
+    });
+  </script>
+</body>
+</html>
