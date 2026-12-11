@@ -132,6 +132,9 @@
       Store.saveGame({
         difficulty: state.puzzle.difficulty,
         seed: state.puzzle.seed,
+        rows: state.puzzle.rows,
+        cols: state.puzzle.cols,
+        clueCount: state.puzzle.clueCount,
         solution: state.puzzle.solution,
         entries: state.puzzle.entries,
         fill: state.fill,
@@ -525,6 +528,7 @@
 
   document.addEventListener('keydown', function (ev) {
     if (!state.puzzle || state.gameOver) return;
+    if (document.body.classList.contains('dvs-editing')) return;
     var tag = (ev.target && ev.target.tagName) || '';
     if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
     if (/^[a-zA-Z]$/.test(ev.key)) {
@@ -635,6 +639,88 @@
     persist();
     render();
   });
+
+  // ---- shared editor bridge (DVS Hub editing drawer) ----
+  function editorCell(target) {
+    var cellEl = target && target.closest ? target.closest('.xw-cell[data-row]') : null;
+    if (!cellEl || !state.puzzle) return null;
+    var row = Number(cellEl.dataset.row), col = Number(cellEl.dataset.col);
+    if (!Number.isInteger(row) || !Number.isInteger(col)) return null;
+    var sol = state.puzzle.solution;
+    if (!sol[row] || typeof sol[row][col] !== 'string') return null;
+    return { row: row, col: col };
+  }
+
+  var editorBridge = {
+    key: 'crosswords',
+    kind: 'crosswords',
+    stampAt: function (target, letter) {
+      var cell = editorCell(target);
+      if (!cell) return;
+      var ch = String((letter && letter.letter) || letter || '').toUpperCase();
+      if (!/^[A-Z]$/.test(ch)) return;
+      pushHistory();
+      state.fill[cell.row][cell.col] = ch;
+      state.errors = [];
+      persist();
+      render();
+    },
+    eraseAt: function (target) {
+      var cell = editorCell(target);
+      if (!cell) return;
+      pushHistory();
+      state.fill[cell.row][cell.col] = '';
+      state.errors = [];
+      persist();
+      render();
+    },
+    clearEdit: function () {
+      if (!state.puzzle) return;
+      pushHistory();
+      state.fill = E.emptyFill(state.puzzle.rows, state.puzzle.cols);
+      state.errors = [];
+      persist();
+      render();
+      setMessage('Blank grid \u2014 stamp letters from the tray.');
+    },
+    newGame: function () {
+      if (!state.puzzle) return;
+      pushHistory();
+      state.fill = state.puzzle.solution.map(function (row) {
+        return row.map(function (ch) { return ch === null ? '' : ch; });
+      });
+      state.errors = [];
+      persist();
+      render();
+      setMessage('Demo grid \u2014 every answer is shown for editing.');
+    },
+    setMessage: setMessage,
+    exportEdit: function () {
+      if (!state.puzzle) return null;
+      return {
+        difficulty: state.puzzle.difficulty,
+        seed: state.puzzle.seed,
+        rows: state.puzzle.rows,
+        cols: state.puzzle.cols,
+        fill: state.fill.map(function (row) { return row.slice(); })
+      };
+    },
+    importEdit: function (saved) {
+      if (!state.puzzle || !saved || !Array.isArray(saved.fill)) return;
+      if (saved.difficulty !== state.puzzle.difficulty || saved.seed !== state.puzzle.seed) return;
+      if (saved.fill.length !== state.puzzle.rows) return;
+      for (var r = 0; r < state.puzzle.rows; r += 1) {
+        if (!Array.isArray(saved.fill[r]) || saved.fill[r].length !== state.puzzle.cols) return;
+      }
+      state.fill = saved.fill.map(function (row) { return row.slice(); });
+      state.errors = [];
+      persist();
+      render();
+      setMessage('Saved edit restored.');
+    }
+  };
+  window.__EditorGames = window.__EditorGames || {};
+  window.__EditorGames.crosswords = editorBridge;
 
   // ---- boot ----
   function boot() {

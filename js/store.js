@@ -67,9 +67,18 @@
     if (!parsed || typeof parsed !== 'object') return null;
     if (typeof parsed.difficulty !== 'string') return null;
     if (typeof parsed.seed !== 'number') return null;
-    if (!parsed.solution || !Array.isArray(parsed.solution)) return null;
+    if (!parsed.solution || !Array.isArray(parsed.solution) || !Array.isArray(parsed.solution[0])) return null;
     if (!parsed.entries || !Array.isArray(parsed.entries)) return null;
-    if (!parsed.fill || !Array.isArray(parsed.fill)) return null;
+    if (!parsed.fill || !Array.isArray(parsed.fill) || !Array.isArray(parsed.fill[0])) return null;
+    // Older saves did not include grid dimensions; derive them from the solution
+    // so a restored puzzle keeps its full-size board.
+    parsed.rows = parsed.solution.length;
+    parsed.cols = parsed.solution[0].length;
+    if (parsed.fill.length !== parsed.rows) return null;
+    for (var r = 0; r < parsed.rows; r += 1) {
+      if (!Array.isArray(parsed.fill[r]) || parsed.fill[r].length !== parsed.cols) return null;
+    }
+    if (typeof parsed.clueCount !== 'number' || !(parsed.clueCount >= 0)) parsed.clueCount = parsed.entries.length;
     if (typeof parsed.moves !== 'number' || !(parsed.moves >= 0)) parsed.moves = 0;
     else parsed.moves = Math.floor(parsed.moves);
     if (typeof parsed.checks !== 'number' || !(parsed.checks >= 0)) parsed.checks = 0;

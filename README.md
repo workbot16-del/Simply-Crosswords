@@ -15,7 +15,7 @@ A self-contained crossword puzzle game built with plain HTML, CSS, and JavaScrip
 ## Simply Editor support
 
 - Open `../Simply Editor/index.html`, choose **Simply Crosswords** in the game picker, and stamp letters A-Z onto the 9x9 grid, drag tiles to rearrange them, or nudge them 1px. Press Test Mode to play the grid, Save All to persist it.
-- The standalone game also ships the shared editor drawer (`../DVS Hub/shared/editors/crosswords.js`), so Edit Mode / Game Mode work directly in `index.html` too.
+- The standalone game also ships the shared editor drawer (`../DVS Hub/shared/editors/crosswords.js`), so Edit Mode / Game Mode work directly in `index.html` too. In the game, **Edit Mode** opens the editing drawer and **Game Mode** (or the drawer's close button) returns to play; the drawer stays hidden and inert while you are playing.
 
 ## Project layout
 

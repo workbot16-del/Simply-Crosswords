@@ -19,6 +19,54 @@ function loadAll() {
 const W = loadAll();
 const E = W.CrosswordEngine;
 
+function loadStore(seedData) {
+  const data = Object.assign({}, seedData);
+  const localStorage = {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null; },
+    setItem(key, value) { data[key] = String(value); },
+    removeItem(key) { delete data[key]; }
+  };
+  const context = { window: { localStorage }, Math, JSON, Date, Infinity };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'store.js'), 'utf8'), context);
+  return context.window.CrosswordStore;
+}
+
+test('loadGame rebuilds grid dimensions for older saves', () => {
+  const solution = [['C', 'A', 'T'], [null, 'A', null], [null, 'R', null]];
+  const entries = [{ number: 1, dir: 'across', row: 0, col: 0, word: 'CAT', len: 3, clue: 'House pet' }];
+  const legacy = JSON.stringify({
+    difficulty: 'beginner',
+    seed: 7,
+    solution,
+    entries,
+    fill: [['', '', ''], ['', '', ''], ['', '', '']],
+    moves: 0,
+    checks: 0
+  });
+  const Store = loadStore({ 'simply-crosswords-game-v1': legacy });
+  const game = Store.loadGame();
+  assert.equal(game.rows, 3);
+  assert.equal(game.cols, 3);
+  assert.equal(game.clueCount, 1);
+});
+
+test('loadGame discards a save whose fill does not match the grid', () => {
+  const solution = [['C', 'A', 'T'], [null, 'A', null], [null, 'R', null]];
+  const entries = [{ number: 1, dir: 'across', row: 0, col: 0, word: 'CAT', len: 3, clue: 'House pet' }];
+  const bad = JSON.stringify({
+    difficulty: 'beginner',
+    seed: 7,
+    solution,
+    entries,
+    fill: [['', '', '']],
+    moves: 0,
+    checks: 0
+  });
+  const Store = loadStore({ 'simply-crosswords-game-v1': bad });
+  assert.equal(Store.loadGame(), null);
+});
+
 test('word banks respect difficulty lengths', () => {
   const ranges = { beginner: [2, 5], easy: [3, 6], medium: [4, 7], hard: [5, 10], expert: [4, 14] };
   for (const [diff, [lo, hi]] of Object.entries(ranges)) {
