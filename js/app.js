@@ -641,6 +641,9 @@
       }
       Store.clearGame();
       setMessage('Solved! Every word is correct. Start a new puzzle.', 'win');
+      if (DVS && typeof DVS.showEndBanner === 'function') {
+        try { DVS.showEndBanner({ title: 'Solved! Every word is correct.', tone: 'win' }); } catch (err) {}
+      }
       return true;
     }
     return false;
