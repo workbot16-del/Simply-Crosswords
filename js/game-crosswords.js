@@ -35,18 +35,18 @@
     { id: 'luna-modern-kitchen', name: '12 · Modern Kitchen' }
   ];
   var FONTS = [
-    { id: 'arial-bold', name: '01 \u00B7 Arial Bold' },
-    { id: 'times', name: '02 \u00B7 Times New Roman' },
-    { id: 'courier', name: '03 \u00B7 Courier' },
-    { id: 'verdana', name: '04 \u00B7 Verdana' },
-    { id: 'trebuchet', name: '05 \u00B7 Trebuchet' },
-    { id: 'georgia', name: '06 \u00B7 Georgia Italic' },
-    { id: 'impact', name: '07 \u00B7 Impact' },
-    { id: 'comic', name: '08 \u00B7 Comic Sans' },
-    { id: 'palace', name: '09 \u00B7 Palatino' },
-    { id: 'lucida', name: '10 \u00B7 Lucida Console' },
-    { id: 'garamond', name: '11 \u00B7 Garamond' },
-    { id: 'tahoma', name: '12 \u00B7 Tahoma Bold' }
+    { id: 'archivo-black', name: '01 \u00B7 Archivo Black' },
+    { id: 'libre-baskerville', name: '02 \u00B7 Libre Baskerville' },
+    { id: 'courier-prime', name: '03 \u00B7 Courier Prime' },
+    { id: 'inter', name: '04 \u00B7 Inter' },
+    { id: 'fira-sans', name: '05 \u00B7 Fira Sans' },
+    { id: 'lora', name: '06 \u00B7 Lora Italic' },
+    { id: 'anton', name: '07 \u00B7 Anton' },
+    { id: 'patrick-hand', name: '08 \u00B7 Patrick Hand' },
+    { id: 'alegreya', name: '09 \u00B7 Alegreya' },
+    { id: 'jetbrains-mono', name: '10 \u00B7 JetBrains Mono' },
+    { id: 'eb-garamond', name: '11 \u00B7 EB Garamond' },
+    { id: 'source-sans', name: '12 \u00B7 Source Sans Bold' }
   ];
   var PALETTES = [
     { id: 'luna-ivory-classic', name: '01 · Ivory Classic' },

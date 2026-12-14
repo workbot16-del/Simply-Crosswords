@@ -144,18 +144,19 @@
 .clue-col li:hover { background: #ffffff10; color: #f0e7cf; }
 .clue-col li.done { text-decoration: line-through; opacity: .55; }
 .clue-col li.current { background: #c08a5733; color: #f4d28f; }
-.font-arial-bold { font-family: Arial, Helvetica, sans-serif; font-weight: 700; }
-.font-times { font-family: Georgia, 'Times New Roman', serif; }
-.font-courier { font-family: 'Courier New', Courier, monospace; font-weight: 700; }
-.font-verdana { font-family: Verdana, Geneva, sans-serif; }
-.font-trebuchet { font-family: 'Trebuchet MS', Verdana, sans-serif; }
-.font-georgia { font-family: Georgia, serif; font-style: italic; }
-.font-impact { font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif; letter-spacing: 1px; }
-.font-comic { font-family: 'Comic Sans MS', 'Comic Sans', cursive; }
-.font-palace { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; }
-.font-lucida { font-family: 'Lucida Console', Monaco, monospace; }
-.font-garamond { font-family: Garamond, 'Adobe Garamond Pro', serif; }
-.font-tahoma { font-family: Tahoma, Geneva, sans-serif; font-weight: 700; }
+/* Tile lettering: 12 bundled OFL faces (see css/fonts.css). No system fonts. */
+.font-archivo-black { font-family: 'Archivo Black', sans-serif; }
+.font-libre-baskerville { font-family: 'Libre Baskerville', serif; }
+.font-courier-prime { font-family: 'Courier Prime', monospace; }
+.font-inter { font-family: Inter, sans-serif; }
+.font-fira-sans { font-family: 'Fira Sans', sans-serif; }
+.font-lora { font-family: Lora, serif; font-style: italic; }
+.font-anton { font-family: Anton, sans-serif; letter-spacing: 1px; }
+.font-patrick-hand { font-family: 'Patrick Hand', cursive; }
+.font-alegreya { font-family: Alegreya, serif; }
+.font-jetbrains-mono { font-family: 'JetBrains Mono', monospace; }
+.font-eb-garamond { font-family: 'EB Garamond', serif; }
+.font-source-sans { font-family: 'Source Sans 3', sans-serif; font-weight: 700; }
 @media (max-width: 680px) {
   .xw-tiles { grid-template-columns: repeat(9, minmax(0, 1fr)); }
   .clue-panels { grid-template-columns: 1fr; }

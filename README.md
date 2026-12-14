@@ -9,7 +9,7 @@ A self-contained crossword puzzle game built with plain HTML, CSS, and JavaScrip
 - **Tiles:** tap a square to select it, then tap a letter tile or type A-Z. Typing stays inside the highlighted word; Backspace deletes within it and stops on its first square; arrows move, space toggles Across/Down. **Tab** jumps to the next word in the same direction (Across stays Across, Down stays Down) and wraps at the end. Click any clue to jump to it; the clue bar always shows the active clue.
 - Under **Letters**, use **Check puzzle** to mark wrong letters, **Reveal word** to fill the active entry, and **Clear errors** to wipe mistakes. **New puzzle** deals an endless replacement.
 - A built-in timer starts with each deal via the shared DVS record book.
-- Under **Customize**, pick one of 12 unique **Backgrounds**, one of 12 **Letterboxes** (Luna letter-tile designs used for the grid and tiles), and one of 12 **Fonts** (including Arial Bold, Times New Roman, and Courier) independently.
+- Under **Customize**, pick one of 12 unique **Backgrounds**, one of 12 **Letterboxes** (Luna letter-tile designs used for the grid and tiles), and one of 12 **Fonts** (Archivo Black, Libre Baskerville, Courier Prime, Inter, Fira Sans, Lora, Anton, Patrick Hand, Alegreya, JetBrains Mono, EB Garamond, Source Sans) independently. The fonts are bundled with the game under the SIL Open Font License — see [`assets/fonts/README.md`](assets/fonts/README.md).
 - Your settings and current puzzle persist in `localStorage` (`simply-crosswords-settings-v1`, `simply-crosswords-game-v1`); win stats persist in `simply-crosswords-stats-v1`.
 
 ## Simply Editor support
@@ -21,6 +21,7 @@ A self-contained crossword puzzle game built with plain HTML, CSS, and JavaScrip
 
 ```text
 index.html            Game interface and controls
+css/fonts.css         Embedded OFL font faces (generated from assets/fonts)
 styles.css            Crossword grid, tiles, clues, backgrounds, letterboxes, fonts
 js/words-beginner.js  Beginner bank (2-5 letters, plain clues)
 js/words-easy.js      Easy bank (3-6 letters, plain clues)
@@ -33,6 +34,7 @@ js/app.js             Rendering, tiles, input, Backgrounds/Letterboxes/Fonts (Si
 js/game-crosswords.js Standalone Simply Editor adapter (stamps A-Z tiles)
 assets/backgrounds/   12 Luna backgrounds + legacy generated backgrounds
 assets/letterboxes/   12 Luna letterbox tile designs
+assets/fonts/         12 bundled OFL fonts, licences, and family notes
 tests/                Dependency-free engine tests
 tools/                Background generator + maintenance scripts
 ```

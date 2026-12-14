@@ -140,6 +140,28 @@ test('shuffleClues keeps words, changes some clues', () => {
   void before;
 });
 
+test('every tile font is a bundled webfont, never a system font', () => {
+  const styles = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  const fontsCss = fs.readFileSync(path.join(__dirname, '..', 'css', 'fonts.css'), 'utf8');
+
+  const declared = new Set(
+    [...fontsCss.matchAll(/@font-face\s*\{[^}]*?font-family:\s*'([^']+)'/g)].map((m) => m[1])
+  );
+  const classes = [...styles.matchAll(/\.(font-[a-z-]+)\s*\{[^}]*?font-family:\s*([^;]+);/g)].map((m) => ({
+    cls: m[1],
+    family: m[2].split(',')[0].trim().replace(/^['"]|['"]$/g, '')
+  }));
+
+  assert.equal(classes.length, 12, '12 tile fonts are offered');
+  assert.equal(declared.size, 12, '12 font faces are bundled');
+  for (const entry of classes) {
+    assert.ok(
+      declared.has(entry.family),
+      entry.cls + ' renders "' + entry.family + '", which is not a bundled @font-face'
+    );
+  }
+});
+
 test('generate is deterministic for the same seed', () => {
   const bank = W.CrosswordWords.easy;
   const a = E.generate(bank, 'easy', 31337);

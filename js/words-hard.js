@@ -37,7 +37,7 @@
     { w: "XENON", c: ["Glowing noble gas", "Headlight gas"] },
     { w: "YODEL", c: ["Alpine throat warble", "Mountain call"] },
     { w: "ZITHER", c: ["Flat-stringed folk instrument", "Sound of the Third Man"] },
-    { w: "BASILISK", c: ["King of serpents, death by glance", "Harry Potter's chamber foe"] },
+    { w: "BASILISK", c: ["King of serpents, death by glance", "Mythical serpent whose gaze petrifies"] },
     { w: "CATACOMB", c: ["Underground burial maze", "Paris hides miles of them"] },
     { w: "DERVISH", c: ["Whirling mystic", "Sufi dancer"] },
     { w: "EFFIGY", c: ["Straw man set alight", "Guy Fawkes, in straw"] },

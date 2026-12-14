@@ -56,19 +56,35 @@
   ];
 
   var FONTS = [
-    { id: 'arial-bold', name: 'Arial Bold', cls: 'font-arial-bold' },
-    { id: 'times', name: 'Times New Roman', cls: 'font-times' },
-    { id: 'courier', name: 'Courier', cls: 'font-courier' },
-    { id: 'verdana', name: 'Verdana', cls: 'font-verdana' },
-    { id: 'trebuchet', name: 'Trebuchet', cls: 'font-trebuchet' },
-    { id: 'georgia', name: 'Georgia Italic', cls: 'font-georgia' },
-    { id: 'impact', name: 'Impact', cls: 'font-impact' },
-    { id: 'comic', name: 'Comic Sans', cls: 'font-comic' },
-    { id: 'palace', name: 'Palatino', cls: 'font-palace' },
-    { id: 'lucida', name: 'Lucida Console', cls: 'font-lucida' },
-    { id: 'garamond', name: 'Garamond', cls: 'font-garamond' },
-    { id: 'tahoma', name: 'Tahoma Bold', cls: 'font-tahoma' }
+    { id: 'archivo-black', name: 'Archivo Black', cls: 'font-archivo-black' },
+    { id: 'libre-baskerville', name: 'Libre Baskerville', cls: 'font-libre-baskerville' },
+    { id: 'courier-prime', name: 'Courier Prime', cls: 'font-courier-prime' },
+    { id: 'inter', name: 'Inter', cls: 'font-inter' },
+    { id: 'fira-sans', name: 'Fira Sans', cls: 'font-fira-sans' },
+    { id: 'lora', name: 'Lora Italic', cls: 'font-lora' },
+    { id: 'anton', name: 'Anton', cls: 'font-anton' },
+    { id: 'patrick-hand', name: 'Patrick Hand', cls: 'font-patrick-hand' },
+    { id: 'alegreya', name: 'Alegreya', cls: 'font-alegreya' },
+    { id: 'jetbrains-mono', name: 'JetBrains Mono', cls: 'font-jetbrains-mono' },
+    { id: 'eb-garamond', name: 'EB Garamond', cls: 'font-eb-garamond' },
+    { id: 'source-sans', name: 'Source Sans Bold', cls: 'font-source-sans' }
   ];
+
+  // Saved settings from before the OFL font set keep their closest match.
+  var LEGACY_FONT_IDS = {
+    'arial-bold': 'archivo-black',
+    times: 'libre-baskerville',
+    courier: 'courier-prime',
+    verdana: 'inter',
+    trebuchet: 'fira-sans',
+    georgia: 'lora',
+    impact: 'anton',
+    comic: 'patrick-hand',
+    palace: 'alegreya',
+    lucida: 'jetbrains-mono',
+    garamond: 'eb-garamond',
+    tahoma: 'source-sans'
+  };
 
   var HINTS = {
     beginner: 'Short everyday words with simple clues.',
@@ -91,6 +107,10 @@
   function fontById(id) {
     for (var i = 0; i < FONTS.length; i += 1) if (FONTS[i].id === id) return FONTS[i];
     return FONTS[0];
+  }
+
+  function fontClasses() {
+    return FONTS.map(function (f) { return f.cls; });
   }
 
   function bankFor(difficulty) {
@@ -118,9 +138,10 @@
   }
 
   var settings = Store.loadSettings();
+  if (LEGACY_FONT_IDS[settings.fontId]) settings.fontId = LEGACY_FONT_IDS[settings.fontId];
   if (!backgroundExists(settings.backgroundId)) settings.backgroundId = BACKGROUNDS[0].id;
   if (!letterboxExists(settings.letterboxId)) settings.letterboxId = LETTERBOXES[0].id;
-  if (!fontExists(settings.fontId)) settings.fontId = 'arial-bold';
+  if (!fontExists(settings.fontId)) settings.fontId = FONTS[0].id;
   if (!E.DIFFICULTY[settings.difficulty]) settings.difficulty = 'beginner';
 
   BACKGROUNDS.forEach(function (b, i) {
@@ -305,7 +326,7 @@
     var nums = numMap();
     boardEl.replaceChildren();
     boardEl.style.gridTemplateColumns = 'repeat(' + state.puzzle.cols + ', minmax(0, 1fr))';
-    boardEl.classList.remove('font-arial-bold', 'font-times', 'font-courier', 'font-verdana', 'font-trebuchet', 'font-georgia', 'font-impact', 'font-comic', 'font-palace', 'font-lucida', 'font-garamond', 'font-tahoma');
+    boardEl.classList.remove.apply(boardEl.classList, fontClasses());
     boardEl.classList.add(fontById(settings.fontId).cls);
     for (var r = 0; r < sol.length; r += 1) {
       for (var c = 0; c < sol[r].length; c += 1) {
@@ -346,7 +367,7 @@
 
   function renderTiles() {
     tilesEl.replaceChildren();
-    tilesEl.classList.remove('font-arial-bold', 'font-times', 'font-courier', 'font-verdana', 'font-trebuchet', 'font-georgia', 'font-impact', 'font-comic', 'font-palace', 'font-lucida', 'font-garamond', 'font-tahoma');
+    tilesEl.classList.remove.apply(tilesEl.classList, fontClasses());
     tilesEl.classList.add(fontById(settings.fontId).cls);
     tilesEl.style.setProperty('--box-img', 'url("assets/letterboxes/' + letterboxById(settings.letterboxId).img + '")');
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (letter) {

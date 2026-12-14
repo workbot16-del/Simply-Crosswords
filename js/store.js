@@ -9,7 +9,7 @@
   var DEFAULT_SETTINGS = {
     backgroundId: 'luna-emerald-lake',
     letterboxId: 'luna-ivory-classic',
-    fontId: 'arial-bold',
+    fontId: 'archivo-black',
     difficulty: 'beginner'
   };
 
