@@ -10,7 +10,7 @@
     backgroundId: 'luna-emerald-lake',
     letterboxId: 'luna-ivory-classic',
     fontId: 'archivo-black',
-    difficulty: 'beginner'
+    difficulty: 'medium'
   };
 
   function clone(value) {
@@ -43,7 +43,7 @@
     if (parsed.backgroundId && typeof parsed.backgroundId === 'string') settings.backgroundId = parsed.backgroundId;
     if (parsed.letterboxId && typeof parsed.letterboxId === 'string') settings.letterboxId = parsed.letterboxId;
     if (parsed.fontId && typeof parsed.fontId === 'string') settings.fontId = parsed.fontId;
-    if (parsed.difficulty && typeof parsed.difficulty === 'string') settings.difficulty = parsed.difficulty;
+    settings.difficulty = DEFAULT_SETTINGS.difficulty;
     return settings;
   }
 

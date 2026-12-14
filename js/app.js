@@ -142,7 +142,7 @@
   if (!backgroundExists(settings.backgroundId)) settings.backgroundId = BACKGROUNDS[0].id;
   if (!letterboxExists(settings.letterboxId)) settings.letterboxId = LETTERBOXES[0].id;
   if (!fontExists(settings.fontId)) settings.fontId = FONTS[0].id;
-  if (!E.DIFFICULTY[settings.difficulty]) settings.difficulty = 'beginner';
+  if (!E.DIFFICULTY[settings.difficulty]) settings.difficulty = 'medium';
 
   BACKGROUNDS.forEach(function (b, i) {
     var o = document.createElement('option');
@@ -900,8 +900,6 @@
       state.fill = saved.fill;
       state.active = firstOpenCell();
       state.direction = 'across';
-      settings.difficulty = saved.difficulty;
-      difficultySelect.value = saved.difficulty;
       setMessage('Welcome back — puzzle restored.');
       if (DVS && typeof DVS.resumeTimer === 'function') {
         try { DVS.resumeTimer(labelFor(saved.difficulty)); } catch (err) {}
