@@ -86,6 +86,8 @@
     else parsed.moves = Math.floor(parsed.moves);
     if (typeof parsed.checks !== 'number' || !(parsed.checks >= 0)) parsed.checks = 0;
     else parsed.checks = Math.floor(parsed.checks);
+    if (typeof parsed.revealed !== 'number' || !(parsed.revealed >= 0)) parsed.revealed = 0;
+    else parsed.revealed = Math.floor(parsed.revealed);
     return parsed;
   }
 
@@ -109,7 +111,7 @@
   }
 
   function defaultStats() {
-    return { gamesStarted: 0, gamesWon: 0, fewestChecks: null, updatedAt: null };
+    return { gamesStarted: 0, gamesWon: 0, gamesWonAssisted: 0, fewestChecks: null, updatedAt: null };
   }
 
   function sanitizeStats(parsed) {
@@ -117,6 +119,7 @@
     if (!parsed || typeof parsed !== 'object') return stats;
     if (typeof parsed.gamesStarted === 'number' && parsed.gamesStarted >= 0) stats.gamesStarted = Math.floor(parsed.gamesStarted);
     if (typeof parsed.gamesWon === 'number' && parsed.gamesWon >= 0) stats.gamesWon = Math.floor(parsed.gamesWon);
+    if (typeof parsed.gamesWonAssisted === 'number' && parsed.gamesWonAssisted >= 0) stats.gamesWonAssisted = Math.floor(parsed.gamesWonAssisted);
     if (typeof parsed.fewestChecks === 'number' && parsed.fewestChecks > 0) stats.fewestChecks = Math.floor(parsed.fewestChecks);
     if (typeof parsed.updatedAt === 'string' || parsed.updatedAt === null) stats.updatedAt = parsed.updatedAt || null;
     return stats;
@@ -148,9 +151,10 @@
     return next;
   }
 
-  function recordGameWon(stats, checks) {
+  function recordGameWon(stats, checks, assisted) {
     var next = sanitizeStats(stats);
     next.gamesWon += 1;
+    if (assisted) next.gamesWonAssisted += 1;
     if (typeof checks === 'number' && checks >= 0) {
       if (next.fewestChecks === null || checks < next.fewestChecks) next.fewestChecks = Math.floor(checks);
     }

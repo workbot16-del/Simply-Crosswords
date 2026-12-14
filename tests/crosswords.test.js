@@ -162,6 +162,53 @@ test('every tile font is a bundled webfont, never a system font', () => {
   }
 });
 
+test('recordGameWon counts a revealed win as asterisked', () => {
+  const Store = loadStore({});
+  let stats = Store.sanitizeStats({});
+  stats = Store.recordGameWon(stats, 0, false);
+  stats = Store.recordGameWon(stats, 0, true);
+  stats = Store.recordGameWon(stats, 0, true);
+  assert.equal(stats.gamesWon, 3);
+  assert.equal(stats.gamesWonAssisted, 2);
+
+  const reloaded = loadStore({ 'simply-crosswords-stats-v1': JSON.stringify(stats) }).loadStats();
+  assert.equal(reloaded.gamesWonAssisted, 2);
+});
+
+test('older stats without an asterisk count default to zero', () => {
+  const Store = loadStore({ 'simply-crosswords-stats-v1': JSON.stringify({ gamesStarted: 4, gamesWon: 2 }) });
+  assert.equal(Store.loadStats().gamesWonAssisted, 0);
+});
+
+test('a saved puzzle remembers how many words were revealed', () => {
+  const solution = [['C', 'A', 'T'], [null, 'A', null], [null, 'R', null]];
+  const entries = [{ number: 1, dir: 'across', row: 0, col: 0, word: 'CAT', len: 3, clue: 'House pet' }];
+  const saved = JSON.stringify({
+    difficulty: 'beginner',
+    seed: 7,
+    solution,
+    entries,
+    fill: [['C', '', ''], ['', '', ''], ['', '', '']],
+    revealed: 2
+  });
+  const Store = loadStore({ 'simply-crosswords-game-v1': saved });
+  assert.equal(Store.loadGame().revealed, 2);
+});
+
+test('a saved puzzle without the reveal count reads back as zero', () => {
+  const solution = [['C', 'A', 'T'], [null, 'A', null], [null, 'R', null]];
+  const entries = [{ number: 1, dir: 'across', row: 0, col: 0, word: 'CAT', len: 3, clue: 'House pet' }];
+  const saved = JSON.stringify({
+    difficulty: 'beginner',
+    seed: 7,
+    solution,
+    entries,
+    fill: [['', '', ''], ['', '', ''], ['', '', '']]
+  });
+  const Store = loadStore({ 'simply-crosswords-game-v1': saved });
+  assert.equal(Store.loadGame().revealed, 0);
+});
+
 test('generate is deterministic for the same seed', () => {
   const bank = W.CrosswordWords.easy;
   const a = E.generate(bank, 'easy', 31337);

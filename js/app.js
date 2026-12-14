@@ -175,6 +175,7 @@
     history: [],
     gameOver: false,
     errors: [],
+    revealed: 0,
     stats: Store.loadStats()
   };
 
@@ -204,7 +205,8 @@
         entries: state.puzzle.entries,
         fill: state.fill,
         moves: 0,
-        checks: 0
+        checks: 0,
+        revealed: state.revealed
       });
     }
   }
@@ -228,6 +230,7 @@
     state.history = [];
     state.gameOver = false;
     state.errors = [];
+    state.revealed = 0;
     state.active = firstOpenCell();
     state.direction = 'across';
     state.stats = Store.recordGameStarted(state.stats);
@@ -469,7 +472,9 @@
     document.getElementById('top-player-subtitle').textContent = state.puzzle.clueCount + ' CLUES';
     document.getElementById('bottom-player-subtitle').textContent = 'PLAYER';
     document.getElementById('top-captured').textContent = 'FILLED ' + countFilled() + '/' + countOpen();
-    document.getElementById('bottom-captured').textContent = 'MOVES — · CHECKS —';
+    document.getElementById('bottom-captured').textContent = state.revealed > 0
+      ? 'MOVES \u2014 \u00B7 CHECKS \u2014 \u00B7 * REVEAL USED'
+      : 'MOVES \u2014 \u00B7 CHECKS \u2014';
     document.getElementById('bottom-turn-tag').classList.toggle('active', !state.gameOver);
     undoButton.disabled = state.history.length === 0;
   }
@@ -655,19 +660,40 @@
   function finishIfWon() {
     var res = E.checkPuzzle(state.puzzle.solution, state.fill);
     if (res.solved) {
+      var assisted = state.revealed > 0;
       state.gameOver = true;
-      state.stats = Store.recordGameWon(state.stats, 0);
+      state.stats = Store.recordGameWon(state.stats, 0, assisted);
       if (DVS && typeof DVS.completeGame === 'function') {
-        try { DVS.completeGame({ won: true, moves: 1, mode: labelFor(state.puzzle.difficulty) }); } catch (err) {}
+        try {
+          DVS.completeGame({
+            won: true,
+            moves: 1,
+            mode: labelFor(state.puzzle.difficulty),
+            assisted: assisted
+          });
+        } catch (err) {}
       }
       Store.clearGame();
-      setMessage('Solved! Every word is correct. Start a new puzzle.', 'win');
+      var solvedText = assisted
+        ? 'Solved \u2014 with ' + revealLabel() + '. Recorded with an asterisk.'
+        : 'Solved! Every word is correct. Start a new puzzle.';
+      setMessage(solvedText, 'win');
       if (DVS && typeof DVS.showEndBanner === 'function') {
-        try { DVS.showEndBanner({ title: 'Solved! Every word is correct.', tone: 'win' }); } catch (err) {}
+        try {
+          DVS.showEndBanner({
+            title: 'Solved! Every word is correct.',
+            detail: assisted ? revealLabel() + ' \u2014 recorded with an asterisk.' : '',
+            tone: 'win'
+          });
+        } catch (err) {}
       }
       return true;
     }
     return false;
+  }
+
+  function revealLabel() {
+    return state.revealed === 1 ? '1 Reveal Word used' : state.revealed + ' Reveal Words used';
   }
 
   function focusEntry(e) {
@@ -794,7 +820,8 @@
       state.fill[cell.row][cell.col] = ae.word[i];
     });
     state.errors = [];
-    setMessage('Revealed ' + ae.number + ' ' + ae.dir + '.');
+    state.revealed += 1;
+    setMessage('Revealed ' + ae.number + ' ' + ae.dir + '. This puzzle will be recorded with an asterisk.');
     persist();
     finishIfWon();
     render();
@@ -884,6 +911,7 @@
       }
       state.fill = saved.fill.map(function (row) { return row.slice(); });
       state.errors = [];
+      state.revealed = typeof saved.revealed === 'number' && saved.revealed > 0 ? saved.revealed : 0;
       persist();
       render();
       setMessage('Saved edit restored.');
@@ -898,6 +926,7 @@
     if (saved && saved.solution && saved.entries && saved.fill && E.DIFFICULTY[saved.difficulty]) {
       state.puzzle = saved;
       state.fill = saved.fill;
+      state.revealed = typeof saved.revealed === 'number' && saved.revealed > 0 ? saved.revealed : 0;
       state.active = firstOpenCell();
       state.direction = 'across';
       setMessage('Welcome back — puzzle restored.');
